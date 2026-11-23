@@ -1,0 +1,131 @@
+{
+  "total_events": 51017,
+  "ended_events": 35533,
+  "ca_by_city": {
+    "Marrakech": 414312.14,
+    "Casablanca": 405101.91,
+    "Rabat": 402426.86,
+    "Tanger": 415172.14
+  },
+  "total_ca": 1637013.05,
+  "top5_stations": [
+    [
+      "S-CAS-001",
+      1136
+    ],
+    [
+      "S-MAR-003",
+      446
+    ],
+    [
+      "S-MAR-004",
+      436
+    ],
+    [
+      "S-MAR-002",
+      400
+    ],
+    [
+      "S-MAR-098",
+      144
+    ]
+  ],
+  "durations": [
+    {
+      "city": "Casablanca",
+      "vehicle_type": "BIKE",
+      "avg_s": 2165.24,
+      "avg_min": 36.09,
+      "count": 2919
+    },
+    {
+      "city": "Casablanca",
+      "vehicle_type": "EBIKE",
+      "avg_s": 2194.52,
+      "avg_min": 36.58,
+      "count": 3032
+    },
+    {
+      "city": "Casablanca",
+      "vehicle_type": "SCOOTER",
+      "avg_s": 2215.83,
+      "avg_min": 36.93,
+      "count": 2841
+    },
+    {
+      "city": "Marrakech",
+      "vehicle_type": "BIKE",
+      "avg_s": 2188.7,
+      "avg_min": 36.48,
+      "count": 3021
+    },
+    {
+      "city": "Marrakech",
+      "vehicle_type": "EBIKE",
+      "avg_s": 2233.79,
+      "avg_min": 37.23,
+      "count": 2981
+    },
+    {
+      "city": "Marrakech",
+      "vehicle_type": "SCOOTER",
+      "avg_s": 2174.69,
+      "avg_min": 36.24,
+      "count": 2978
+    },
+    {
+      "city": "Rabat",
+      "vehicle_type": "BIKE",
+      "avg_s": 2196.1,
+      "avg_min": 36.6,
+      "count": 3000
+    },
+    {
+      "city": "Rabat",
+      "vehicle_type": "EBIKE",
+      "avg_s": 2177.82,
+      "avg_min": 36.3,
+      "count": 2888
+    },
+    {
+      "city": "Rabat",
+      "vehicle_type": "SCOOTER",
+      "avg_s": 2184.6,
+      "avg_min": 36.41,
+      "count": 2897
+    },
+    {
+      "city": "Tanger",
+      "vehicle_type": "BIKE",
+      "avg_s": 2157.73,
+      "avg_min": 35.96,
+      "count": 2963
+    },
+    {
+      "city": "Tanger",
+      "vehicle_type": "EBIKE",
+      "avg_s": 2212.62,
+      "avg_min": 36.88,
+      "count": 3032
+    },
+    {
+      "city": "Tanger",
+      "vehicle_type": "SCOOTER",
+      "avg_s": 2208.49,
+      "avg_min": 36.81,
+      "count": 2981
+    }
+  ],
+  "execution_times": {
+    "load_count_s": 16.232,
+    "filter_count_s": 2.927,
+    "ca_computation_s": 1.536,
+    "duration_computation_s": 0.883,
+    "top5_computation_s": 0.996
+  },
+  "lineage": {
+    "ca": "(2) PythonRDD[9] at collect at /workspace/scripts/partie2_batch_rdd.py:92 []\n |  MapPartitionsRDD[8] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[7] at partitionBy at NativeMethodAccessorImpl.java:0 []\n +-(2) PairwiseRDD[6] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:89 []\n    |  PythonRDD[5] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:89 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at NativeMethodAccessorImpl.java:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at NativeMethodAccessorImpl.java:0 []",
+    "duration": "(2) PythonRDD[14] at collect at /workspace/scripts/partie2_batch_rdd.py:122 []\n |  MapPartitionsRDD[13] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[12] at partitionBy at NativeMethodAccessorImpl.java:0 []\n +-(2) PairwiseRDD[11] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:119 []\n    |  PythonRDD[10] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:119 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at NativeMethodAccessorImpl.java:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at NativeMethodAccessorImpl.java:0 []",
+    "top5": "(2) PythonRDD[20] at RDD at PythonRDD.scala:53 []\n |  MapPartitionsRDD[18] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[17] at partitionBy at NativeMethodAccessorImpl.java:0 []\n +-(2) PairwiseRDD[16] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:144 []\n    |  PythonRDD[15] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:144 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at NativeMethodAccessorImpl.java:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at NativeMethodAccessorImpl.java:0 []"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "ended_count": 35533,
+  "stations_count": 400,
+  "ca_by_city": {
+    "Casablanca": 405101.91,
+    "Marrakech": 414312.14,
+    "Rabat": 402426.86,
+    "Tanger": 415172.14
+  },
+  "zone_city_stats": [
+    {
+      "city": "Casablanca",
+      "zone_type": "centre d'affaires",
+      "nb_trajets": 3334,
+      "ca": 154214.28
+    },
+    {
+      "city": "Casablanca",
+      "zone_type": "gare",
+      "nb_trajets": 929,
+      "ca": 41881.75
+    },
+    {
+      "city": "Casablanca",
+      "zone_type": "plage",
+      "nb_trajets": 613,
+      "ca": 29635.07
+    },
+    {
+      "city": "Casablanca",
+      "zone_type": "residentiel",
+      "nb_trajets": 2626,
+      "ca": 120266.17
+    },
+    {
+      "city": "Casablanca",
+      "zone_type": "tourisme",
+      "nb_trajets": 640,
+      "ca": 28965.61
+    },
+    {
+      "city": "Casablanca",
+      "zone_type": "universite",
+      "nb_trajets": 650,
+      "ca": 30139.03
+    },
+    {
+      "city": "Marrakech",
+      "zone_type": "centre d'affaires",
+      "nb_trajets": 1249,
+      "ca": 56711.07
+    },
+    {
+      "city": "Marrakech",
+      "zone_type": "gare",
+      "nb_trajets": 625,
+      "ca": 28647.28
+    },
+    {
+      "city": "Marrakech",
+      "zone_type": "residentiel",
+      "nb_trajets": 2322,
+      "ca": 106160.91
+    },
+    {
+      "city": "Marrakech",
+      "zone_type": "tourisme",
+      "nb_trajets": 4102,
+      "ca": 190015.86
+    },
+    {
+      "city": "Marrakech",
+      "zone_type": "universite",
+      "nb_trajets": 682,
+      "ca": 32777.02
+    },
+    {
+      "city": "Rabat",
+      "zone_type": "centre d'affaires",
+      "nb_trajets": 2240,
+      "ca": 102787.87
+    },
+    {
+      "city": "Rabat",
+      "zone_type": "gare",
+      "nb_trajets": 722,
+      "ca": 33156.73
+    },
+    {
+      "city": "Rabat",
+      "zone_type": "plage",
+      "nb_trajets": 352,
+      "ca": 16927.2
+    },
+    {
+      "city": "Rabat",
+      "zone_type": "residentiel",
+      "nb_trajets": 3236,
+      "ca": 149168.78
+    },
+    {
+      "city": "Rabat",
+      "zone_type": "tourisme",
+      "nb_trajets": 1456,
+      "ca": 66194.28
+    },
+    {
+      "city": "Rabat",
+      "zone_type": "universite",
+      "nb_trajets": 779,
+      "ca": 34192.0
+    },
+    {
+      "city": "Tanger",
+      "zone_type": "centre d'affaires",
+      "nb_trajets": 2205,
+      "ca": 102896.38
+    },
+    {
+      "city": "Tanger",
+      "zone_type": "gare",
+      "nb_trajets": 813,
+      "ca": 38610.44
+    },
+    {
+      "city": "Tanger",
+      "zone_type": "plage",
+      "nb_trajets": 1153,
+      "ca": 52673.58
+    },
+    {
+      "city": "Tanger",
+      "zone_type": "residentiel",
+      "nb_trajets": 3319,
+      "ca": 152045.45
+    },
+    {
+      "city": "Tanger",
+      "zone_type": "tourisme",
+      "nb_trajets": 1104,
+      "ca": 51056.73
+    },
+    {
+      "city": "Tanger",
+      "zone_type": "universite",
+      "nb_trajets": 382,
+      "ca": 17889.56
+    }
+  ],
+  "trip_band_distribution": {
+    "moyen": 10588,
+    "long": 21158,
+    "court": 3787
+  },
+  "benchmark_times": {
+    "ca_dataframe_api_s": 5.492,
+    "ca_spark_sql_s": 2.159,
+    "join_aggregation_s": 4.924,
+    "udf_execution_s": 4.173,
+    "native_catalyst_s": 1.546,
+    "parquet_write_s": 17.183
+  }
+}

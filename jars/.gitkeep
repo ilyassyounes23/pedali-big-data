@@ -1,0 +1,2 @@
+# Ce dossier contient les JARs optionnels pour exécution locale hors Docker.
+# Téléchargeables via : python scripts/download_jars.py

@@ -1,0 +1,67 @@
+# =========================================================================
+# PEDALI.MA - FICHIER .GITIGNORE
+# =========================================================================
+
+# Fichiers d'environnement sensibles (conserver .env.example)
+.env
+.env.local
+
+# Python & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Jupyter Notebook Checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+ENV/
+
+# JARs binaires volumineux (>100 Mo interdit sur GitHub)
+# (Les connecteurs Hadoop-AWS sont directement intégrés dans les images Docker,
+# ou téléchargeables via python scripts/download_jars.py)
+jars/*.jar
+*.jar
+!jars/.gitkeep
+
+# IDEs & Éditeurs locaux
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# Système d'exploitation
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Fichiers temporaires & traces de diagnostic
+*.log
+*.tmp
+*.bak
+backups/
+scratch/
