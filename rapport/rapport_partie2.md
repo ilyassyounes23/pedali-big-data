@@ -25,14 +25,18 @@ Le traitement s'appuie exclusivement sur les primitives de bas niveau de SparkCo
 
 ### A. Chargement et filtrage
 * **Chargement distribué (`sc.textFile`) :** Lecture du fichier depuis MinIO via le protocole S3A et parsing JSON avec `json.loads` :
-  ```python
-  rdd_raw = sc.textFile("s3a://lake/bronze/history/trips_history.jsonl")
-  rdd_trips = rdd_raw.map(lambda line: json.loads(line))
-  ```
+
+```python
+rdd_raw = sc.textFile("s3a://lake/bronze/history/trips_history.jsonl")
+rdd_trips = rdd_raw.map(lambda line: json.loads(line))
+```
+
 * **Filtrage des trajets terminés (`filter`) :**
-  ```python
-  rdd_ended = rdd_trips.filter(lambda t: t.get("status") == "ENDED").cache()
-  ```
+
+```python
+rdd_ended = rdd_trips.filter(lambda t: t.get("status") == "ENDED").cache()
+```
+
   Sur les 51 017 événements, exactement **35 533 trajets ENDED** sont retenus et persistés en cache mémoire (`rdd_ended.cache()`).
 
 ---
@@ -132,6 +136,7 @@ top5 = rdd_stations.takeOrdered(5, key=lambda x: (-x[1], x[0]))
 
 ### D. Tolérance aux pannes par le Lineage
 Contrairement aux bases de données traditionnelles qui répliquent les données sur disque pour résister aux pannes, Spark s'appuie sur le **Lineage** :
+
 * Si un Worker subit une panne et perd une partition de données en mémoire, Spark ne recalcule pas tout le dataset.
 * Grâce au graphe de dépendances acyclique conservé par le Driver, Spark identifie exactement les transformations parentes nécessaires pour **reconstruire uniquement la partition perdue** à partir de la source MinIO ou de la dernière partition de shuffle persistée.
 

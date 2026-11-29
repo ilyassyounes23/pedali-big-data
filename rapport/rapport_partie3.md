@@ -90,6 +90,7 @@ La catégorisation des trajets selon leur durée (`court` < 10 min, `moyen` 10�
 ## 5. Écriture Parquet partitionnée dans `lake/silver/trips_history/`
 
 Le dataset nettoyé et enrichi de la colonne `trip_band` a été écrit dans MinIO :
+
 * **Format :** Apache Parquet avec compression Snappy.
 * **Emplacement :** `s3a://lake/silver/trips_history/`
 * **Partitionnement :** `partitionBy("city")`
@@ -116,6 +117,7 @@ Résout les noms de colonnes et vérifie les types à l'aide du catalogue de mé
 
 ### B. Plan Logique Optimisé (Optimized Logical Plan)
 L'optimiseur **Catalyst** applique des règles de réécriture algébrique majeures :
+
 * **Pushdown Predicate (Filtrage anticipé) :** Le filtre `isnotnull(status) AND status = 'ENDED'` est poussé au plus près de la source de lecture pour éliminer immédiatement les 15 484 trajets non terminés.
 * **Column Pruning (Élagage de colonnes) :** Au lieu de transférer les 13 colonnes des trajets et les 8 colonnes des stations, Catalyst réduit la projection aux seules colonnes indispensables : `[start_station, price_mad]` pour les trajets et `[station_id, city, zone_type]` pour les stations.
 

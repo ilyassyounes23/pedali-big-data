@@ -38,6 +38,18 @@ Avant de lancer le projet, assurez-vous de disposer de :
 * **Git** pour cloner et versionner le projet.
 * **Mémoire RAM recommandée :** 8 Go minimum (16 Go conseillé pour faire tourner Kafka, Spark et MinIO simultanément).
 
+### Versions et dépendances logicielles
+
+| Composant / Dépendance | Version | Rôle |
+| :--- | :---: | :--- |
+| **Apache Spark / PySpark** | `3.5.0` | Moteur de calcul distribué (SparkCore, Spark SQL, Streaming) |
+| **Apache Kafka** | `3.7.0` | Broker KRaft (sans ZooKeeper) et client `kafka-python` |
+| **Java OpenJDK** | `11` | Runtime JVM des nœuds Spark Master, Workers et Driver |
+| **Hadoop AWS & AWS SDK** | `3.3.4` / `1.12.262` | Connecteurs S3A pour MinIO (`s3a://lake/...`) |
+| **MinIO & Client MC** | `pgsty/minio:latest` | Stockage objet compatible S3 (Bronze / Silver / Gold) |
+| **Delta Lake (`delta-spark`)** | `3.1.0` | Format transactionnel Lakehouse |
+| **JupyterLab & Python** | `3.10+` | Environnement interactif (`findspark`, `boto3`, `pandas`, `matplotlib`) |
+
 ### Ports réseau utilisés
 
 | Port hôte | Service | Description | Accès Web / Authentification |
@@ -152,19 +164,24 @@ pedali-big-data/
 │   ├── verify_pipeline.py                     # Script d'audit et de validation automatique globale
 │   └── download_jars.py                       # Script de téléchargement des JARs S3 pour hôte local
 └── rapport/
+    ├── Rapport_Jalon1_Pedali_Parties_1_2_3.pdf# Rapport PDF compilé Jalon 1 (9 pages, <= 10 pages max)
     ├── rapport_partie1.md                     # Rapport théorique Partie 1 (Architecture & Rôles)
     ├── rapport_partie2.md                     # Rapport technique et expérimental Partie 2
     ├── rapport_partie3.md                     # Rapport technique et expérimental Partie 3
     └── captures/                              # Preuves d'exécution et métriques réelles
         ├── spark_master_ui_2_workers.png      # Capture Web UI Spark Master (2 Workers ALIVE)
+        ├── minio_lake_objects.png             # Capture MinIO UI (couches Bronze & Silver)
         ├── minio_bucket_lake_authenticated.png# Capture MinIO UI avec le bucket 'lake'
         ├── minio_login_console.png            # Capture Console de connexion MinIO
         ├── jupyterlab_ui.png                  # Capture JupyterLab opérationnel
-        ├── spark_ui_dag_partie2.png           # Visualisation du DAG d'exécution Spark
-        ├── spark_ui_stages_partie2.png        # Détail des Stages et des shuffles
+        ├── spark_ui_dag_partie2.png           # Visualisation du DAG d'exécution Spark (Partie 2)
+        ├── spark_ui_stages_partie2.png        # Détail des Stages et des shuffles (Partie 2)
+        ├── spark_ui_dag_partie3.png           # Visualisation du DAG d'exécution Spark SQL (Partie 3)
+        ├── spark_ui_stages_partie3.png        # Détail des Stages Spark SQL (Partie 3)
         ├── spark_ui_jobs_partie2.png          # Liste des jobs Spark exécutés
         ├── spark_ui_storage_partie2.png       # État du cache mémoire RDD (2.5 MiB)
         ├── explain_plan_partie3.txt           # Sortie intégrale de df.explain(True)
+        ├── minio_mc_ls.txt                    # Sortie mc ls --recursive local/lake/
         ├── kafka_topic_describe.txt           # Sortie describe du topic Kafka
         ├── docker_compose_ps.txt              # Statut des conteneurs
         ├── partie2_metrics.json               # Métriques exportées de la Partie 2
