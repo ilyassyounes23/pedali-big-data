@@ -117,15 +117,15 @@
     }
   ],
   "execution_times": {
-    "load_count_s": 16.232,
-    "filter_count_s": 2.927,
-    "ca_computation_s": 1.536,
-    "duration_computation_s": 0.883,
-    "top5_computation_s": 0.996
+    "load_count_s": 29.177,
+    "filter_count_s": 9.451,
+    "ca_computation_s": 2.568,
+    "duration_computation_s": 1.362,
+    "top5_computation_s": 1.15
   },
   "lineage": {
-    "ca": "(2) PythonRDD[9] at collect at /workspace/scripts/partie2_batch_rdd.py:92 []\n |  MapPartitionsRDD[8] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[7] at partitionBy at NativeMethodAccessorImpl.java:0 []\n +-(2) PairwiseRDD[6] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:89 []\n    |  PythonRDD[5] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:89 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at NativeMethodAccessorImpl.java:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at NativeMethodAccessorImpl.java:0 []",
-    "duration": "(2) PythonRDD[14] at collect at /workspace/scripts/partie2_batch_rdd.py:122 []\n |  MapPartitionsRDD[13] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[12] at partitionBy at NativeMethodAccessorImpl.java:0 []\n +-(2) PairwiseRDD[11] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:119 []\n    |  PythonRDD[10] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:119 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at NativeMethodAccessorImpl.java:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at NativeMethodAccessorImpl.java:0 []",
-    "top5": "(2) PythonRDD[20] at RDD at PythonRDD.scala:53 []\n |  MapPartitionsRDD[18] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[17] at partitionBy at NativeMethodAccessorImpl.java:0 []\n +-(2) PairwiseRDD[16] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:144 []\n    |  PythonRDD[15] at reduceByKey at /workspace/scripts/partie2_batch_rdd.py:144 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at NativeMethodAccessorImpl.java:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at NativeMethodAccessorImpl.java:0 []"
+    "ca": "(2) PythonRDD[9] at collect at scripts/partie2_batch_rdd.py:92 []\n |  MapPartitionsRDD[8] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[7] at partitionBy at <unknown>:0 []\n +-(2) PairwiseRDD[6] at reduceByKey at scripts/partie2_batch_rdd.py:88 []\n    |  PythonRDD[5] at reduceByKey at scripts/partie2_batch_rdd.py:88 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at <unknown>:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at <unknown>:0 []",
+    "duration": "(2) PythonRDD[14] at collect at scripts/partie2_batch_rdd.py:122 []\n |  MapPartitionsRDD[13] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[12] at partitionBy at <unknown>:0 []\n +-(2) PairwiseRDD[11] at reduceByKey at scripts/partie2_batch_rdd.py:117 []\n    |  PythonRDD[10] at reduceByKey at scripts/partie2_batch_rdd.py:117 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at <unknown>:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at <unknown>:0 []",
+    "top5": "(2) PythonRDD[20] at RDD at PythonRDD.scala:53 []\n |  MapPartitionsRDD[18] at mapPartitions at PythonRDD.scala:160 []\n |  ShuffledRDD[17] at partitionBy at <unknown>:0 []\n +-(2) PairwiseRDD[16] at reduceByKey at scripts/partie2_batch_rdd.py:144 []\n    |  PythonRDD[15] at reduceByKey at scripts/partie2_batch_rdd.py:144 []\n    |  PythonRDD[3] at RDD at PythonRDD.scala:53 []\n    |      CachedPartitions: 2; MemorySize: 2.5 MiB; DiskSize: 0.0 B\n    |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at <unknown>:0 []\n    |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at <unknown>:0 []"
   }
 }

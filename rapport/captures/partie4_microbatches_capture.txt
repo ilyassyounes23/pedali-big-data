@@ -1,0 +1,151 @@
+PARTIE 4 - PEDALI.MA : Structured Streaming (Kafka -> Spark) vers le sink console
+Commande : docker exec jupyter python3 scripts/partie4_streaming.py --duration 120
+Producteur : producer.py --mode kafka --rate 20 --bootstrap-servers kafka:29092
+Requete 1 = flux brut JSON (outputMode append, trigger 10s)
+Requete 3 = count par ville/statut (watermark 10 min, outputMode complete)
+==============================================================================
+
+Batch: 0
+-------------------------------------------
+{"trip_id": "T-00047459", "user_id": "U-73625", "vehicle_id": "V-EB-0185", "vehicle_type": "EBIKE", "start_station": "S-TAN-089", "end_station": "S-TAN-025", "city": "Tanger", "status": "ENDED", "duration_s": 2392, "distance_km": 10.35, "battery_pct": 51, "price_mad": 49.85, "event_time": "2026-12-17T17:24:19Z"}
+{"trip_id": "T-00010054", "user_id": "U-88489", "vehicle_id": "V-SC-0989", "vehicle_type": "SCOOTER", "start_station": "S-CAS-001", "end_station": null, "city": "Casablanca", "status": "CANCELLED", "duration_s": null, "distance_km": null, "battery_pct": 48, "price_mad": null, "event_time": "2026-12-17T17:24:19Z"}
+
+Batch: 0
+-------------------------------------------
+
+Batch: 1
+-------------------------------------------
+
+>>> Requete 3 : count par ville/statut - outputMode complete, watermark 10 min <<<
++----------+---------+-----+
+|city      |status   |count|
++----------+---------+-----+
+|Tanger    |ENDED    |1    |
+|Rabat     |CANCELLED|1    |
+|Casablanca|ENDED    |1    |
+|Rabat     |ENDED    |1    |
+|Marrakech |ENDED    |1    |
++----------+---------+-----+
+
+Batch: 2
+-------------------------------------------
+{"trip_id": "T-00047855", "user_id": "U-17050", "vehicle_id": "V-EB-0500", "vehicle_type": "EBIKE", "start_station": "S-RAB-056", "end_station": "S-RAB-099", "city": "Rabat", "status": "ENDED", "duration_s": 1963, "distance_km": 11.1, "battery_pct": 58, "price_mad": 41.81, "event_time": "2026-12-17T17:24:40Z"}
+{"trip_id": "T-00010452", "user_id": "U-29136", "vehicle_id": "V-BK-0633", "vehicle_type": "BIKE", "start_station": "S-CAS-041", "end_station": "S-CAS-069", "city": "Casablanca", "status": "ENDED", "duration_s": 875, "distance_km": 8.78, "battery_pct": null, "price_mad": 15.94, "event_time": "2026-12-17T17:24:40Z"}
+
+Batch: 1
+-------------------------------------------
+
+>>> Requete 3 : count par ville/statut - outputMode complete, watermark 10 min <<<
++----------+--------------+-----+
+|city      |status        |count|
++----------+--------------+-----+
+|Marrakech |FAULT_REPORTED|14   |
+|Marrakech |RESERVED      |43   |
+|Tanger    |ENDED         |321  |
+|Rabat     |CANCELLED     |31   |
+|Tanger    |RESERVED      |41   |
+|Casablanca|ENDED         |343  |
+|Marrakech |CANCELLED     |40   |
+|Casablanca|UNLOCKED      |35   |
+|Casablanca|FAULT_REPORTED|34   |
+|Tanger    |UNLOCKED      |38   |
+|Rabat     |ENDED         |352  |
+|Casablanca|CANCELLED     |21   |
+|Tanger    |CANCELLED     |28   |
+|Marrakech |UNLOCKED      |40   |
+|Rabat     |FAULT_REPORTED|14   |
+|Tanger    |FAULT_REPORTED|24   |
+|Rabat     |UNLOCKED      |44   |
+|Marrakech |ENDED         |342  |
+|Rabat     |RESERVED      |41   |
+|Casablanca|RESERVED      |47   |
++----------+--------------+-----+
+
+Batch: 3
+-------------------------------------------
+{"trip_id": "T-00011023", "user_id": "U-12299", "vehicle_id": "V-EB-0730", "vehicle_type": "EBIKE", "start_station": "S-TAN-020", "end_station": "S-TAN-003", "city": "Tanger", "status": "ENDED", "duration_s": 3981, "distance_km": 12.35, "battery_pct": 36, "price_mad": 79.64, "event_time": "2026-12-17T17:25:10Z"}
+{"trip_id": "T-00011025", "user_id": "U-65607", "vehicle_id": "V-SC-9999", "vehicle_type": "SCOOTER", "start_station": "S-TAN-068", "end_station": null, "city": "Tanger", "status": "FAULT_REPORTED", "duration_s": null, "distance_km": null, "battery_pct": 85, "price_mad": null, "event_time": "2026-12-17T17:25:10Z"}
+
+Batch: 4
+-------------------------------------------
+{"trip_id": "T-00011195", "user_id": "U-73169", "vehicle_id": "V-SC-0693", "vehicle_type": "SCOOTER", "start_station": "S-RAB-037", "end_station": "S-RAB-059", "city": "Rabat", "status": "ENDED", "duration_s": 214, "distance_km": 5.88, "battery_pct": 62, "price_mad": 10.35, "event_time": "2026-12-17T17:25:20Z"}
+{"trip_id": "T-00048599", "user_id": "U-62994", "vehicle_id": "V-BK-0379", "vehicle_type": "BIKE", "start_station": "S-CAS-005", "end_station": "S-CAS-093", "city": "Casablanca", "status": "ENDED", "duration_s": 1119, "distance_km": 10.66, "battery_pct": null, "price_mad": 18.99, "event_time": "2026-12-17T17:25:20Z"}
+
+Batch: 2
+-------------------------------------------
+
+>>> Requete 3 : count par ville/statut - outputMode complete, watermark 10 min <<<
++----------+--------------+-----+
+|city      |status        |count|
++----------+--------------+-----+
+|Marrakech |FAULT_REPORTED|27   |
+|Marrakech |RESERVED      |62   |
+|Tanger    |ENDED         |474  |
+|Rabat     |CANCELLED     |54   |
+|Tanger    |RESERVED      |67   |
+|Casablanca|ENDED         |500  |
+|Marrakech |CANCELLED     |61   |
+|Casablanca|UNLOCKED      |60   |
+|Casablanca|FAULT_REPORTED|40   |
+|Tanger    |UNLOCKED      |60   |
+|Rabat     |ENDED         |514  |
+|Casablanca|CANCELLED     |41   |
+|Tanger    |CANCELLED     |39   |
+|Marrakech |UNLOCKED      |56   |
+|Rabat     |FAULT_REPORTED|22   |
+|Tanger    |FAULT_REPORTED|36   |
+|Rabat     |UNLOCKED      |60   |
+|Marrakech |ENDED         |498  |
+|Rabat     |RESERVED      |58   |
+|Casablanca|RESERVED      |60   |
++----------+--------------+-----+
+
+Batch: 5
+-------------------------------------------
+{"trip_id": "T-00048873", "user_id": "U-17258", "vehicle_id": "V-EB-0342", "vehicle_type": "EBIKE", "start_station": "S-MAR-081", "end_station": "S-MAR-071", "city": "Marrakech", "status": "ENDED", "duration_s": 2863, "distance_km": 4.67, "battery_pct": 47, "price_mad": 58.68, "event_time": "2026-12-17T17:25:34Z"}
+{"trip_id": "T-00011468", "user_id": "U-35457", "vehicle_id": "V-SC-0602", "vehicle_type": "SCOOTER", "start_station": "S-CAS-054", "end_station": "S-CAS-020", "city": "Casablanca", "status": "ENDED", "duration_s": 192, "distance_km": 10.06, "battery_pct": 42, "price_mad": 9.8, "event_time": "2026-12-17T17:25:34Z"}
+
+Batch: 6
+-------------------------------------------
+{"trip_id": "T-00011574", "user_id": "U-90513", "vehicle_id": "V-SC-0196", "vehicle_type": "SCOOTER", "start_station": "S-CAS-060", "end_station": null, "city": "Casablanca", "status": "UNLOCKED", "duration_s": null, "distance_km": null, "battery_pct": 47, "price_mad": null, "event_time": "2026-12-17T17:25:40Z"}
+{"trip_id": "T-00048981", "user_id": "U-43523", "vehicle_id": "V-EB-0286", "vehicle_type": "EBIKE", "start_station": "S-CAS-041", "end_station": "S-CAS-088", "city": "Casablanca", "status": "ENDED", "duration_s": 400, "distance_km": 12.5, "battery_pct": 57, "price_mad": 12.5, "event_time": "2026-12-17T17:25:40Z"}
+
+Batch: 3
+-------------------------------------------
+
+>>> Requete 3 : count par ville/statut - outputMode complete, watermark 10 min <<<
++----------+--------------+-----+
+|city      |status        |count|
++----------+--------------+-----+
+|Marrakech |FAULT_REPORTED|37   |
+|Marrakech |RESERVED      |83   |
+|Tanger    |ENDED         |617  |
+|Rabat     |CANCELLED     |69   |
+|Tanger    |RESERVED      |84   |
+|Casablanca|ENDED         |652  |
+|Marrakech |CANCELLED     |70   |
+|Casablanca|UNLOCKED      |73   |
+|Casablanca|FAULT_REPORTED|50   |
+|Tanger    |UNLOCKED      |74   |
+|Rabat     |ENDED         |663  |
+|Casablanca|CANCELLED     |51   |
+|Tanger    |CANCELLED     |51   |
+|Marrakech |UNLOCKED      |71   |
+|Rabat     |FAULT_REPORTED|30   |
+|Tanger    |FAULT_REPORTED|46   |
+|Rabat     |UNLOCKED      |78   |
+|Marrakech |ENDED         |636  |
+|Rabat     |RESERVED      |79   |
+|Casablanca|RESERVED      |70   |
++----------+--------------+-----+
+
+Batch: 7
+-------------------------------------------
+{"trip_id": "T-00011861", "user_id": "U-28212", "vehicle_id": "V-SC-0445", "vehicle_type": "SCOOTER", "start_station": "S-CAS-021", "end_station": "S-CAS-050", "city": "Casablanca", "status": "ENDED", "duration_s": 423, "distance_km": 12.24, "battery_pct": 33, "price_mad": 15.57, "event_time": "2026-12-17T17:25:55Z"}
+{"trip_id": "T-00049268", "user_id": "U-17166", "vehicle_id": "V-SC-0201", "vehicle_type": "SCOOTER", "start_station": "S-MAR-001", "end_station": null, "city": "Marrakech", "status": "FAULT_REPORTED", "duration_s": null, "distance_km": null, "battery_pct": 87, "price_mad": null, "event_time": "2026-12-17T17:25:55Z"}
+
+Batch: 8
+-------------------------------------------
+{"trip_id": "T-00011949", "user_id": "U-93513", "vehicle_id": "V-EB-0395", "vehicle_type": "EBIKE", "start_station": "S-MAR-065", "end_station": null, "city": "Marrakech", "status": "RESERVED", "duration_s": null, "distance_km": null, "battery_pct": 74, "price_mad": null, "event_time": "2026-12-17T17:26:00Z"}
+{"trip_id": "T-00011953", "user_id": "U-99256", "vehicle_id": "V-SC-9999", "vehicle_type": "SCOOTER", "start_station": "S-TAN-100", "end_station": null, "city": "Tanger", "status": "FAULT_REPORTED", "duration_s": null, "distance_km": null, "battery_pct": 17, "price_mad": null, "event_time": "2026-12-17T17:26:00Z"}
+

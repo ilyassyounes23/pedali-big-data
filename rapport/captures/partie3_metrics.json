@@ -153,11 +153,11 @@
     "court": 3787
   },
   "benchmark_times": {
-    "ca_dataframe_api_s": 5.492,
-    "ca_spark_sql_s": 2.159,
-    "join_aggregation_s": 4.924,
-    "udf_execution_s": 4.173,
-    "native_catalyst_s": 1.546,
-    "parquet_write_s": 17.183
+    "ca_dataframe_api_s": 5.154,
+    "ca_spark_sql_s": 2.163,
+    "join_aggregation_s": 3.508,
+    "udf_execution_s": 4.41,
+    "native_catalyst_s": 2.746,
+    "parquet_write_s": 18.467
   }
 }
