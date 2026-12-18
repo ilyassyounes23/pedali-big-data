@@ -1,7 +1,6 @@
 # Plateforme Big Data pour le service de mobilité partagée : Pedali.ma
 **Projet Écosystème Big Data 2 — 5ème année Ingénierie Informatique (EMSI)**  
 **Binôme :** Ilyass Younes & Rim Lazrek  
-**Encadrant :** Équipe pédagogique Big Data EMSI  
 
 ---
 
@@ -194,74 +193,6 @@ pedali-big-data/
 │   ├── gen_rapport_docx.py                    # Générateur du rapport DOCX (page de garde EMSI + placeholders)
 │   ├── verify_pipeline.py                     # Script d'audit et de validation automatique globale
 │   └── download_jars.py                       # Script de téléchargement des JARs S3 pour hôte local
-└── rapport/
-    ├── Rapport_Jalon1_Pedali_Parties_1_2_3.pdf# Rapport PDF compilé Jalon 1 (Parties 1-3)
-    ├── Rapport_Pedali_BigData.docx            # Rapport DOCX complet 6 parties (à compléter avec captures)
-    ├── rapport_final.pdf                      # Version PDF finale du rapport
-    ├── rapport_partie1.md                     # Rapport Partie 1 (Architecture & Rôles)
-    ├── rapport_partie2.md                     # Rapport Partie 2 (SparkCore RDD)
-    ├── rapport_partie3.md                     # Rapport Partie 3 (Spark SQL & DataFrames)
-    ├── rapport_partie4.md                     # Rapport Partie 4 (Structured Streaming)
-    ├── rapport_partie5.md                     # Rapport Partie 5 (Pipeline production, Delta Lake)
-    ├── rapport_partie6.md                     # Rapport Partie 6 (GraphX / GraphFrames)
-    └── captures/                              # Preuves d'exécution et métriques réelles
-        ├── emsi-logo.png                      # Logo EMSI (page de garde du rapport DOCX)
-        ├── partie4_microbatches_capture.txt   # Micro-batches console extraits (Partie 4)
-        ├── partie5_gold_capture.txt           # Table Gold + HISTORY + offsets (Partie 5)
-        ├── partie5_reprise_A.log              # Run A de reprise sur checkpoint
-        ├── partie5_reprise_B.log              # Run B de reprise sur checkpoint
-        ├── partie6_capture.txt                # Preuves texte Partie 6 (motifs, PageRank, GX)
-        ├── partie6_network_Casablanca.png     # Visualisation du réseau de Casablanca (régénérée par partie6_viz.py)
-        ├── p3_1.png / p3_2.png                 # Captures Partie 3 (Spark UI, explain)
-        ├── p4_1.png … p4_6.png                 # Captures Partie 4 (micro-batches, watermark)
-        ├── p5_1.png … p5_7.png                 # Captures Partie 5 (Gold Delta, HISTORY, reprise)
-        ├── p6.png                              # Capture Partie 6 (résultats graphes)
-        ├── partie6_graphframes.log            # Log d'exécution GraphFrames
-        ├── partie6_graphframes_finish.log     # Log motifs + scénarios
-        ├── partie6_graphx.log                 # Log d'exécution GraphX
-        ├── partie6_compare.log                # Log de comparaison GF vs GX
-        ├── partie6_viz.log                    # Log de visualisation
-        ├── partie4_console.log                # Console streaming Partie 4
-        ├── partie5_run1.log / run2.log        # Runs du pipeline Partie 5
-        ├── partie5_reprise_A/B/C.log          # Runs de reprise sur checkpoint
-        ├── spark_master_ui_2_workers.png      # Capture Web UI Spark Master (2 Workers ALIVE)
-        ├── minio_lake_objects.png             # Capture MinIO UI (couches Bronze & Silver)
-        ├── minio_bucket_lake_authenticated.png# Capture MinIO UI avec le bucket 'lake'
-        ├── minio_login_console.png            # Capture Console de connexion MinIO
-        ├── jupyterlab_ui.png                  # Capture JupyterLab opérationnel
-        ├── spark_ui_dag_partie2.png           # Visualisation du DAG d'exécution Spark (Partie 2)
-        ├── spark_ui_stages_partie2.png        # Détail des Stages et des shuffles (Partie 2)
-        ├── spark_ui_jobs_partie2.png          # Liste des jobs Spark exécutés
-        ├── spark_ui_storage_partie2.png       # État du cache mémoire RDD (2.5 MiB)
-        ├── explain_plan_partie3.txt           # Sortie intégrale de df.explain(True)
-        ├── minio_mc_ls.txt                    # Sortie mc ls --recursive local/lake/
-        ├── kafka_topic_describe.txt           # Sortie describe du topic Kafka
-        ├── docker_compose_ps.txt              # Statut des conteneurs
-        ├── partie2_metrics.json               # Métriques exportées de la Partie 2
-        └── partie3_metrics.json               # Métriques exportées de la Partie 3
+
 ```
 
----
-
-## 7. Projet terminé — état final et soutenance
-
-Les **6 parties du projet sont terminées et vérifiées** : cluster (Partie 1), batch RDD (2), Spark SQL (3), Structured Streaming (4), pipeline de production Silver→Gold Delta Lake avec reprise exactly-once (5), et analyse de graphes GraphFrames + GraphX avec rééquilibrage (6).
-
-### Synthèse des livrables
-
-| Livrable | Emplacement |
-| :--- | :--- |
-| Code Python/Scala de toutes les parties | `scripts/` + `notebooks/` |
-| Rapports par partie | `rapport/rapport_partie1.md` → `rapport_partie6.md` |
-| Rapport PDF Jalon 1 | `rapport/Rapport_Jalon1_Pedali_Parties_1_2_3.pdf` |
-| Rapport DOCX complet (6 parties) | `rapport/Rapport_Pedali_BigData.docx` — **à compléter avec les captures** |
-| Exports Parquet/Delta du lake | `s3a://lake/bronze/`, `silver/`, `gold/` (+ `gold/graph_analysis/`) |
-| Preuves d'exécution | `rapport/captures/` |
-
-### Avant la soutenance
-
-1. **Compléter les captures** dans `Rapport_Pedali_BigData.docx` (13 figures demandées par le sujet : Spark Master UI, DAG/stages, `explain(True)`, micro-batches console, `mc ls` du lake, `DESCRIBE HISTORY`, `kafka-consumer-groups`, modèle du graphe, motifs, PageRank GraphX, stations à rééquilibrer, comparaison degrés, visualisation + exports Parquet).
-2. **Régénérer le DOCX** si besoin : `python scripts/gen_rapport_docx.py`.
-3. **Relancer la démo** : `python scripts/verify_pipeline.py` puis les commandes de la section 5 — le pipeline repart sur ses checkpoints sans perte de données.
-
-Bon courage pour la soutenance !
