@@ -25,7 +25,7 @@ Ce projet implémente une plateforme Big Data distribuée de bout en bout pour l
 | **Partie 2** | **Traitement Batch SparkCore (RDD)** (50 000 trajets, CA par ville, durées moyennes, Top 5 stations, Lineage `toDebugString`) | **TERMINÉE (100%)** | `notebooks/partie2_rdd_batch.ipynb`, `scripts/partie2_batch_rdd.py`, `rapport/rapport_partie2.md` |
 | **Partie 3** | **Spark SQL & DataFrames** (Schémas StructType, jointure avec `stations.json`, UDF vs Catalyst, export Parquet partitionné par `city`, `explain(True)`) | **TERMINÉE (100%)** | `notebooks/partie3_spark_sql.ipynb`, `scripts/partie3_spark_sql.py`, `rapport/rapport_partie3.md` |
 | **Partie 4** | **Structured Streaming & Kafka** (Ingestion continue, Watermark 10 min, agrégations ville/statut, Bronze `trips_raw`) | **TERMINÉE (100%)** | `notebooks/partie4_streaming.ipynb`, `scripts/partie4_streaming.py`, `rapport/rapport_partie4.md` |
-| **Partie 5** | **Delta Lake & Architecture Lakehouse** (ACID, Time Travel, Upserts) | *Planifiée* | *Prochainement* |
+| **Partie 5** | **Pipeline de production Spark–Kafka** (Dédoublonnage + watermark, enrichissement stations, Silver Parquet, fenêtres tumbling/sliding/session, Gold Delta Lake, reprise sur checkpoint exactly-once) | **TERMINÉE (100%)** | `notebooks/partie5_pipeline.ipynb`, `scripts/partie5_pipeline.py`, `rapport/rapport_partie5.md` |
 | **Partie 6** | **GraphX / GraphFrames** (Analyse de réseau et rééquilibrage de stations) | *Planifiée* | *Prochainement* |
 
 ---
