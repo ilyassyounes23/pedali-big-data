@@ -25,6 +25,17 @@ RUN pip3 install --no-cache-dir \
     pandas \
     matplotlib
 
+# GraphFrames 0.9.2 (Partie 6) - bindings PySpark. Le wheel graphframes-py
+# exige Python >= 3.10 alors qu'apache/spark:3.5.0 embarque Python 3.8 :
+# on extrait le package et on ajoute "from __future__ import annotations"
+# pour supporter les annotations PEP 585 (list[...] / dict[...]).
+RUN curl -fsSL -o /tmp/graphframes_py-0.9.2-py3-none-any.whl \
+        https://files.pythonhosted.org/packages/c2/36/dfe9147d72073be8805fa75354aae5943ed3a6c739e06cf5af42311ae7a9/graphframes_py-0.9.2-py3-none-any.whl \
+    && python3 -m zipfile -e /tmp/graphframes_py-0.9.2-py3-none-any.whl /tmp/gf \
+    && sed -i '1i from __future__ import annotations' /tmp/gf/graphframes/graphframe.py /tmp/gf/graphframes/classic/graphframe.py \
+    && cp -r /tmp/gf/graphframes /usr/local/lib/python3.8/dist-packages/ \
+    && rm -rf /tmp/gf /tmp/graphframes_py-0.9.2-py3-none-any.whl
+
 WORKDIR /workspace
 
 EXPOSE 8888 4040

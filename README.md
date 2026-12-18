@@ -26,7 +26,7 @@ Ce projet implémente une plateforme Big Data distribuée de bout en bout pour l
 | **Partie 3** | **Spark SQL & DataFrames** (Schémas StructType, jointure avec `stations.json`, UDF vs Catalyst, export Parquet partitionné par `city`, `explain(True)`) | **TERMINÉE (100%)** | `notebooks/partie3_spark_sql.ipynb`, `scripts/partie3_spark_sql.py`, `rapport/rapport_partie3.md` |
 | **Partie 4** | **Structured Streaming & Kafka** (Ingestion continue, Watermark 10 min, agrégations ville/statut, Bronze `trips_raw`) | **TERMINÉE (100%)** | `notebooks/partie4_streaming.ipynb`, `scripts/partie4_streaming.py`, `rapport/rapport_partie4.md` |
 | **Partie 5** | **Pipeline de production Spark–Kafka** (Dédoublonnage + watermark, enrichissement stations, Silver Parquet, fenêtres tumbling/sliding/session, Gold Delta Lake, reprise sur checkpoint exactly-once) | **TERMINÉE (100%)** | `notebooks/partie5_pipeline.ipynb`, `scripts/partie5_pipeline.py`, `rapport/rapport_partie5.md` |
-| **Partie 6** | **GraphX / GraphFrames** (Analyse de réseau et rééquilibrage de stations) | *Planifiée* | *Prochainement* |
+| **Partie 6** | **GraphX / GraphFrames** (Sommets/arêtes depuis Silver, motifs `find()`, degrés pondérés, PageRank, composantes connexes, plus courts chemins, soldes nets par période, rééquilibrage camions, comparatif GF vs GX) | **TERMINÉE (100%)** | `scripts/partie6_graphframes.py`, `scripts/partie6_graphx.scala`, `scripts/partie6_compare.py`, `scripts/partie6_viz.py`, `notebooks/partie6_resultats.ipynb`, `rapport/rapport_partie6.md` |
 
 ---
 
@@ -48,7 +48,9 @@ Avant de lancer le projet, assurez-vous de disposer de :
 | **Hadoop AWS & AWS SDK** | `3.3.4` / `1.12.262` | Connecteurs S3A pour MinIO (`s3a://lake/...`) |
 | **MinIO & Client MC** | `pgsty/minio:latest` | Stockage objet compatible S3 (Bronze / Silver / Gold) |
 | **Delta Lake (`delta-spark`)** | `3.1.0` | Format transactionnel Lakehouse |
-| **JupyterLab & Python** | `3.10+` | Environnement interactif (`findspark`, `boto3`, `pandas`, `matplotlib`) |
+| **GraphFrames (`graphframes-spark3_2.12`)** | `0.9.2` | Analyse de graphes DataFrame/PySpark (motifs, PageRank) |
+| **GraphX (`spark-graphx_2.12`)** | `3.5.0` (natif) | Algorithmes de graphes RDD/Scala (`lib.PageRank`, `lib.ShortestPaths`) |
+| **JupyterLab & Python** | `3.8` (image spark) | Environnement interactif (`findspark`, `boto3`, `pandas`, `matplotlib`, `graphframes`) |
 
 ### Ports réseau utilisés
 

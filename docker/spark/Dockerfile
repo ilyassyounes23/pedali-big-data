@@ -33,4 +33,9 @@ RUN curl -fsSL -o /opt/spark/jars/delta-spark_2.12-3.1.0.jar \
     && curl -fsSL -o /opt/spark/jars/delta-storage-3.1.0.jar \
         https://repo1.maven.org/maven2/io/delta/delta-storage/3.1.0/delta-storage-3.1.0.jar
 
+# GraphFrames 0.9.2 (Partie 6) - compatible Spark 3.5.x / Scala 2.12,
+# utilise spark-graphx_2.12 déjà présent dans la distribution Spark
+RUN curl -fsSL -o /opt/spark/jars/graphframes-spark3_2.12-0.9.2.jar \
+        https://repo1.maven.org/maven2/io/graphframes/graphframes-spark3_2.12/0.9.2/graphframes-spark3_2.12-0.9.2.jar
+
 USER spark

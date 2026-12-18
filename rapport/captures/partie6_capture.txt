@@ -1,0 +1,160 @@
+============================================================
+PARTIE 6 - PREUVES (extrait des logs d'execution)
+============================================================
+
+----- A. GRAPHE : sommets / aretes / exclusions -----
+[INFO] Sommets           : 400
+[INFO] Arêtes brutes    : 36701 (boucles isolées : 0)
+[INFO] Arêtes orphelines: 0 (0 stations inconnues)
+[INFO] Arêtes retenues  : 36701
+
+----- B. MOTIFS GRAPHFRAMES par ville -----
+===== Casablanca : 100 sommets, 8979 arêtes =====
+  [MOTIF] allers-retours : 931
+  [MOTIF] boucles de 3   : 414
+  [CORRIDOR] >= 10 trajets : 101
+===== Marrakech : 100 sommets, 9089 arêtes =====
+  [MOTIF] allers-retours : 1073
+  [MOTIF] boucles de 3   : 466
+  [CORRIDOR] >= 10 trajets : 6
+===== Rabat : 100 sommets, 9279 arêtes =====
+  [MOTIF] allers-retours : 1354
+  [MOTIF] boucles de 3   : 1221
+  [CORRIDOR] >= 10 trajets : 7
+===== Tanger : 100 sommets, 9354 arêtes =====
+  [MOTIF] allers-retours : 1401
+  [MOTIF] boucles de 3   : 1185
+  [CORRIDOR] >= 10 trajets : 10
+
+----- C. REEQUILIBRAGE : tournées camions -----
+[INFO] Tournées camions proposées        : 17
++----------+-------+-------------+---------+-----------------------+---------+-----------------------+--------------+----------------------------------+
+|city      |period |camion       |source_id|source_name            |cible_id |cible_name             |quantite_velos|motif                             |
++----------+-------+-------------+---------+-----------------------+---------+-----------------------+--------------+----------------------------------+
+|Marrakech |journee|CAM-MAR-JOU-1|S-MAR-066|Gare Marrakech #4      |S-MAR-061|Gueliz #4              |34            |solde source -2.56 -> cible 2.27  |
+|Marrakech |journee|CAM-MAR-JOU-2|S-MAR-015|Jardin Majorelle       |S-MAR-019|Menara                 |39            |solde source -2.05 -> cible 1.95  |
+|Marrakech |journee|CAM-MAR-JOU-3|S-MAR-090|Daoudiate #5           |S-MAR-055|Jardin Majorelle #3    |24            |solde source -1.60 -> cible 1.93  |
+|Marrakech |journee|CAM-MAR-JOU-4|S-MAR-070|Daoudiate #4           |S-MAR-008|Universite Cadi Ayyad  |36            |solde source -1.51 -> cible 1.80  |
+|Marrakech |journee|CAM-MAR-JOU-5|S-MAR-007|Bab Doukkala           |S-MAR-005|Medina                 |19            |solde source -1.27 -> cible 1.56  |
+|Rabat     |journee|CAM-RAB-JOU-1|S-RAB-033|Ocean #2               |S-RAB-035|Tour Hassan #2         |60            |solde source -4.00 -> cible 4.60  |
+|Rabat     |journee|CAM-RAB-JOU-2|S-RAB-031|Diour Jamaa #2         |S-RAB-074|Yacoub El Mansour #4   |43            |solde source -1.96 -> cible 2.87  |
+|Rabat     |journee|CAM-RAB-JOU-3|S-RAB-076|Chellah #4             |S-RAB-049|Madinat Al Irfane #3   |34            |solde source -1.70 -> cible 2.67  |
+|Rabat     |journee|CAM-RAB-JOU-4|S-RAB-064|Souissi #4             |S-RAB-057|Mahaj Riad #3          |52            |solde source -1.60 -> cible 2.60  |
+|Rabat     |journee|CAM-RAB-JOU-5|S-RAB-095|Tour Hassan #5         |S-RAB-079|Les Orangers #4        |21            |solde source -1.40 -> cible 2.47  |
+|Casablanca|journee|CAM-CAS-JOU-1|S-CAS-001|Maarif                 |S-CAS-038|2 Mars #2              |81            |solde source -165.84 -> cible 5.40|
+|Casablanca|journee|CAM-CAS-JOU-2|S-CAS-055|Universite Hassan II #3|S-CAS-075|Universite Hassan II #4|24            |solde source -1.20 -> cible 5.27  |
+|Tanger    |journee|CAM-TAN-JOU-1|S-TAN-057|Beni Makada #3         |S-TAN-054|California Tanger #3   |49            |solde source -3.27 -> cible 2.75  |
+|Tanger    |journee|CAM-TAN-JOU-2|S-TAN-079|Dradeb #4              |S-TAN-021|Centre-Ville #2        |31            |solde source -2.07 -> cible 2.27  |
+|Tanger    |journee|CAM-TAN-JOU-3|S-TAN-011|Cap Spartel            |S-TAN-014|California Tanger      |28            |solde source -2.07 -> cible 1.87  |
+|Tanger    |journee|CAM-TAN-JOU-4|S-TAN-068|Boulevard Pasteur #4   |S-TAN-077|Beni Makada #4         |37            |solde source -1.85 -> cible 1.72  |
+|Tanger    |journee|CAM-TAN-JOU-5|S-TAN-089|Marshane #5            |S-TAN-040|Gzenaya #2             |25            |solde source -1.50 -> cible 1.67  |
++----------+-------+-------------+---------+-----------------------+---------+-----------------------+--------------+----------------------------------+
+
+----- D. SCENARIOS : station qui se vide + boucle touristique -----
+--- Station qui se vide (S-CAS-001, Casablanca) ---
++---------+------+----------+-----------------+--------+-------+----------+--------+---------+-----------+
+|       id|  name|      city|        zone_type|capacity| period|departures|arrivees|solde_net|solde_ratio|
++---------+------+----------+-----------------+--------+-------+----------+--------+---------+-----------+
+|S-CAS-001|Maarif|Casablanca|centre d'affaires|      25|journee|      4395|     249|    -4146|    -165.84|
+|S-CAS-001|Maarif|Casablanca|centre d'affaires|      25|  matin|         0|       0|        0|        0.0|
+|S-CAS-001|Maarif|Casablanca|centre d'affaires|      25|   soir|         0|       0|        0|        0.0|
++---------+------+----------+-----------------+--------+-------+----------+--------+---------+-----------+
+
+--- Boucle touristique attendue : ['S-MAR-002', 'S-MAR-003', 'S-MAR-004'] ---
+  Cycle trouvé dans les motifs : 1 occurrence(s)
++---------+---------+---------+---------+
+|a        |b        |c        |city     |
++---------+---------+---------+---------+
+|S-MAR-003|S-MAR-004|S-MAR-002|Marrakech|
++---------+---------+---------+---------+
+
+  Trajets entre les 3 stations touristiques :
++---------+---------+-------+----+
+|src      |dst      |period |n   |
++---------+---------+-------+----+
+|S-MAR-002|S-MAR-003|journee|1122|
+|S-MAR-002|S-MAR-004|journee|2   |
+|S-MAR-003|S-MAR-002|journee|1   |
+|S-MAR-003|S-MAR-004|journee|1115|
+|S-MAR-004|S-MAR-002|journee|1130|
+|S-MAR-004|S-MAR-003|journee|4   |
++---------+---------+-------+----+
+
+----- E. GRAPHX : composantes connexes + PageRank -----
+|city      |component|n_stations|
++----------+---------+----------+
+|Casablanca|0        |100       |
+|Marrakech |100      |100       |
+|Rabat     |200      |100       |
+|Tanger    |300      |100       |
++----------+---------+----------+
+
+
+|city      |rk |id       |name                    |zone_type        |pagerank          |
++----------+---+---------+------------------------+-----------------+------------------+
+|Casablanca|1  |S-CAS-069|Californie #4           |residentiel      |1.068836966895887 |
+|Casablanca|2  |S-CAS-080|Ain Sebaa #4            |centre d'affaires|1.0489267360614953|
+|Casablanca|3  |S-CAS-061|Maarif #4               |centre d'affaires|1.0405793797275062|
+|Casablanca|4  |S-CAS-011|Gare Casa-Port          |gare             |1.0402030467885912|
+|Casablanca|5  |S-CAS-041|Maarif #3               |centre d'affaires|1.039654737901597 |
+|Casablanca|6  |S-CAS-091|Gare Casa-Port #5       |gare             |1.0395373772023258|
+|Casablanca|7  |S-CAS-088|Oasis #5                |residentiel      |1.0393451411654997|
+|Casablanca|8  |S-CAS-007|Habous                  |tourisme         |1.037959827115885 |
+|Casablanca|9  |S-CAS-038|2 Mars #2               |residentiel      |1.0377894585317085|
+|Casablanca|10 |S-CAS-009|Californie              |residentiel      |1.031673567641239 |
+|Marrakech |1  |S-MAR-056|Mellah #3               |tourisme         |1.0483299406455906|
+|Marrakech |2  |S-MAR-099|Menara #5               |tourisme         |1.0396790507243172|
+|Marrakech |3  |S-MAR-096|Mellah #5               |tourisme         |1.0386758050105624|
+[GRAPHX] Casablanca : gare de référence = Gare Casa-Voyageurs (S-CAS-012), vid=11
+[GRAPHX] Marrakech : gare de référence = Bab Doukkala #5 (S-MAR-087), vid=186
+[GRAPHX] Rabat : gare de référence = Gare Rabat-Agdal (S-RAB-007), vid=206
+[GRAPHX] Tanger : gare de référence = Gare Tanger-Ville #2 (S-TAN-025), vid=324
+
+----- F. GRAPHX : plus courts chemins (Tanger exemple) -----
+[GRAPHX] Tanger : 100 stations, 100 distances calculées (max=2)
+|S-TAN-068|Boulevard Pasteur #4            |centre d'affaires|1               |
+|S-TAN-049|Marshane #3                     |residentiel      |1               |
+|S-TAN-086|Gare Tanger-Morora #5           |gare             |1               |
+|S-TAN-048|Boulevard Pasteur #3            |centre d'affaires|1               |
+|S-TAN-031|Cap Spartel #2                  |tourisme         |1               |
+|S-TAN-100|Gzenaya #5                      |centre d'affaires|1               |
+|S-TAN-026|Gare Tanger-Morora #2           |gare             |1               |
+|S-TAN-044|Medina Tanger #3                |tourisme         |1               |
+|S-TAN-089|Marshane #5                     |residentiel      |1               |
+|S-TAN-079|Dradeb #4                       |residentiel      |1               |
+|S-TAN-077|Beni Makada #4                  |residentiel      |1               |
+|S-TAN-096|Marina Bay #5                   |tourisme         |1               |
+|S-TAN-087|Universite Abdelmalek Essaadi #5|universite       |1               |
+|S-TAN-027|Universite Abdelmalek Essaadi #2|universite       |1               |
++---------+--------------------------------+-----------------+----------------+
+only showing top 15 rows
+
+
+----- G. COMPARAISON GraphFrames vs GraphX -----
+|corr_in_deg|corr_out_deg|corr_pagerank     |max_deg_diff|max_pr_diff           |avg_deg_diff|avg_pr_diff           |
++-----------+------------+------------------+------------+----------------------+------------+----------------------+
+|1.0        |1.0         |1.0000000000000002|0           |1.5543122344752192E-15|0.0         |1.1246559239452837E-15|
++-----------+------------+------------------+------------+----------------------+------------+----------------------+
+
+=== Top 10 PageRank : GraphFrames vs GraphX ===
++---------+-----------------+-----------------+------------------+------------------+----------------------+
+|id       |name             |zone_type        |gf_pagerank       |gx_pagerank       |pr_diff               |
++---------+-----------------+-----------------+------------------+------------------+----------------------+
+|S-CAS-069|Californie #4    |residentiel      |1.0688369668958877|1.068836966895887 |6.661338147750939E-16 |
+|S-CAS-080|Ain Sebaa #4     |centre d'affaires|1.0489267360614967|1.0489267360614953|1.3322676295501878E-15|
+|S-CAS-061|Maarif #4        |centre d'affaires|1.0405793797275071|1.0405793797275062|8.881784197001252E-16 |
+|S-CAS-011|Gare Casa-Port   |gare             |1.0402030467885928|1.0402030467885912|1.5543122344752192E-15|
+|S-CAS-041|Maarif #3        |centre d'affaires|1.0396547379015983|1.039654737901597 |1.3322676295501878E-15|
+|S-CAS-091|Gare Casa-Port #5|gare             |1.0395373772023269|1.0395373772023258|1.1102230246251565E-15|
+|S-CAS-088|Oasis #5         |residentiel      |1.039345141165501 |1.0393451411654997|1.3322676295501878E-15|
+|S-CAS-007|Habous           |tourisme         |1.0379598271158859|1.037959827115885 |8.881784197001252E-16 |
+|S-CAS-038|2 Mars #2        |residentiel      |1.0377894585317096|1.0377894585317085|1.1102230246251565E-15|
+|S-CAS-009|Californie       |residentiel      |1.0316735676412403|1.031673567641239 |1.3322676295501878E-15|
++---------+-----------------+-----------------+------------------+------------------+----------------------+
+
+|deg_diff|count|
++--------+-----+
+|       0|  100|
++--------+-----+
+
+[INFO] Comparaison exportée -> s3a://lake/gold/graph_analysis/comparaison_deg_pagerank
