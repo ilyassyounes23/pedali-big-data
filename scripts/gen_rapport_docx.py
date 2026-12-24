@@ -167,7 +167,7 @@ doc.add_paragraph()
 P(doc, "Réalisé par :", size=13, align=WD_ALIGN_PARAGRAPH.CENTER)
 P(doc, "Rim Lazrek & Ilyass Younes", size=16, bold=True,
   align=WD_ALIGN_PARAGRAPH.CENTER)
-P(doc, "5ème année — Année universitaire 2025 – 2026", size=12, italic=True,
+P(doc, "5ème année — Année universitaire 2026 – 2027", size=12, italic=True,
   align=WD_ALIGN_PARAGRAPH.CENTER)
 doc.add_page_break()
 
@@ -289,6 +289,15 @@ P(doc, "Une fois la pile démarrée (docker compose up -d), la vérification "
        "PySpark.")
 placeholder(doc, "Spark Master UI (http://localhost:8080) montrant les "
                  "2 workers actifs", "1.1")
+P(doc, "Rôles : le Driver (conteneur jupyter) crée le SparkContext, construit le "
+       "DAG et distribue les tâches ; le Cluster Manager (Master Standalone) "
+       "attribue les ressources ; les Executors, lancés sur les Workers, "
+       "exécutent les tâches et gardent le cache ; le SparkContext est le "
+       "point d'entrée vers le cluster.")
+P(doc, "Deux limites de MapReduce corrigées : (1) l'écriture sur disque entre "
+       "chaque job, pénalisante pour le PageRank itératif sur les stations ; "
+       "(2) le traitement uniquement batch, incompatible avec le suivi des "
+       "trajets en quasi temps réel.")
 H(doc, "3.2 Positionnement Spark vs MapReduce", 2)
 P(doc,
   "Spark généralise le modèle MapReduce : les RDD et DataFrames sont des "
@@ -303,7 +312,6 @@ P(doc,
 # ============================================================
 # PARTIE 2
 # ============================================================
-doc.add_page_break()
 H(doc, "4. Partie 2 — Traitement batch avec SparkCore (RDD)", 1)
 P(doc,
   "Cette partie traite en batch le fichier historique data/trips_history."
@@ -324,13 +332,17 @@ P(doc,
   "ReduceByKey, etc.) qui permet au scheduler de reconstruire le DAG "
   "d'exécution. Cette traçabilité est vérifiée dans le notebook et "
   "l'interface Spark UI (stages et tasks).")
+P(doc, "reduceByKey agrège d'abord dans chaque partition puis provoque un "
+       "shuffle par clé, qui sépare le DAG en stages. En cas de perte d'une "
+       "partition, Spark la recalcule à partir du lineage. Les doublons "
+       "(trip_id, status) sont supprimés avant les agrégations. Nombre de "
+       "stages observé : [À RELEVER].")
 placeholder(doc, "Spark UI : DAG et stages de la job batch "
                  "(Parties 2 et 3)", "4.1")
 
 # ============================================================
 # PARTIE 3
 # ============================================================
-doc.add_page_break()
 H(doc, "5. Partie 3 — Spark SQL et DataFrames", 1)
 P(doc,
   "La même source est reprise en mode structuré : DataFrames et API "
@@ -345,6 +357,11 @@ P(doc,
   "zone_type et capacité. Une UDF de bande de durée (trip_band : court / "
   "moyen / long) illustre le mécanisme d'extension, comparé à "
   "l'implémentation Catalyst native via when/otherwise.")
+P(doc, "RDD : objets sans schéma, pas d'optimisation Catalyst. DataFrame : "
+       "schéma vérifié à l'exécution, optimisé par Catalyst et Tungsten. "
+       "Dataset (Scala/Java seulement) : typage à la compilation avec les "
+       "mêmes moteurs. Temps mesurés pour le CA par ville : RDD [À RELEVER], "
+       "DataFrame [À RELEVER].")
 H(doc, "5.2 Exports Parquet et EXPLAIN", 2)
 P(doc,
   "Les résultats sont exportés en Parquet partitionnés par ville "
@@ -358,30 +375,15 @@ placeholder(doc, "Sortie explain(True) : plan logique et physique "
 # ============================================================
 # PARTIE 4
 # ============================================================
-doc.add_page_break()
 H(doc, "6. Partie 4 — Structured Streaming depuis Kafka", 1)
 P(doc,
   "Le producteur bascule en mode Kafka (--mode kafka --rate 20) et publie "
   "en continu sur le topic « trips » avec les scénarios injectés "
   "(doublons 2 %, retards 5 %, véhicule à pannes V-SC-9999).")
 H(doc, "6.1 Micro-batch et watermark", 2)
-P(doc,
-  "scripts/partie4_streaming.py déclare trois requêtes Structured "
-  "Streaming : (1) flux brut en sortie console pour observer les "
-  "micro-batches ; (2) agrégation par ville et statut en outputMode "
-  "complete avec watermark de 10 minutes sur event_time ; (3) compte par "
-  "type de véhicule. Le mode micro-batch découpe le flux infini en "
-  "petites tranches traitées comme des DataFrames classiques, avec "
-  "garantie d'exactly-once côté sink.")
+P(doc, "scripts/partie4_streaming.py lance quatre requêtes : flux brut en console, écriture Bronze avec checkpoint, comptage par ville et statut en mode complete, et comptage par fenêtre d'une minute en mode update avec watermark de 10 minutes. En micro-batch, le flux est traité par petits lots ; le mode continu (expérimental) vise une latence d'environ 1 ms, en at-least-once et sans agrégation. Modes de sortie : append (lignes finales nouvelles), update (lignes modifiées), complete (tout le résultat).")
 H(doc, "6.2 Observations", 2)
-P(doc,
-  "La console montre des batches successifs (Batch: 0, 1, 2…) avec les "
-  "lignes JSON brutes : événements en retard de plusieurs minutes, "
-  "doublons visibles, scénarios FAULT_REPORTED. Le watermark autorise "
-  "l'émission des agrégats en retard contrôlé ; le Spark UI rapporte "
-  "numRowsDroppedByWatermark. Sur un cluster réduit (2 workers), les "
-  "requêtes concurrentes affichent des avertissements « batch falling "
-  "behind », qui illustrent la limite de débit du micro-batch.")
+P(doc, 'La console montre des micro-batches successifs. Exemple de retard de 15 minutes tiré des logs : max(event_time) = [À RELEVER], watermark = [À RELEVER], numRowsDroppedByWatermark = [À RELEVER].')
 placeholder(doc, "Sortie console : plusieurs micro-batches Batch: N "
                  "successifs avec les lignes JSON du flux (sink console, "
                  "Partie 4)", "6.1")
@@ -389,7 +391,6 @@ placeholder(doc, "Sortie console : plusieurs micro-batches Batch: N "
 # ============================================================
 # PARTIE 5
 # ============================================================
-doc.add_page_break()
 H(doc, "7. Partie 5 — Pipeline de production Spark–Kafka", 1)
 P(doc,
   "Cette partie industrialise le flux : un pipeline unique lit Kafka, "
@@ -398,8 +399,8 @@ P(doc,
 H(doc, "7.1 Du Bronze au Gold", 2)
 P(doc,
   "Le script scripts/partie5_pipeline.py enchaîne : lecture Kafka → "
-  "parsing JSON typé (StructType) → watermark 10 min → dropDuplicates "
-  "(trip_id, status) → jointure broadcast avec le référentiel stations "
+  "parsing JSON typé (StructType) → watermark 10 min → "
+  "dropDuplicatesWithinWatermark (trip_id, status) → jointure broadcast avec le référentiel stations "
   "(quartier, zone_type) → colonne trip_band et date. Le flux enrichi est "
   "sinké en Parquet dans lake/silver/trips_clean/ partitionné par ville "
   "et date (mode append, checkpoint dédié).")
@@ -412,17 +413,7 @@ P(doc,
   "écrits dans la table Delta lake/gold/kpi_city_10min/ "
   "(DeltaSparkSessionExtension + DeltaCatalog, isolation Serializable).")
 H(doc, "7.2 Reprise sur checkpoint (exactly-once)", 2)
-P(doc,
-  "La démo de reprise est réalisée en deux runs : le run A ingère pendant "
-  "60 s puis est arrêté ; le producteur continue seul pendant 2 minutes "
-  "(données conservées dans Kafka) ; le run B redémarre avec le même "
-  "checkpoint et reprend exactement au dernier offset traité — les "
-  "lignes lastProgress montrent la continuité startOffset/endOffset sans "
-  "perte ni doublon. Le groupe de consommateurs Kafka reste vide car "
-  "Structured Streaming gère les offsets dans son checkpoint (sink "
-  "fichier/Delta = exactly-once par construction).")
-P(doc, "À l'issue des runs, la Silver compte ~169 000 lignes enrichies et "
-       "la Gold ~48 fenêtres KPI.")
+P(doc, "Exactly-once : source Kafka rejouable, offsets et état dans le checkpoint, sink idempotent (fichiers Parquet) ou transactionnel (Delta). Le sink console ne l'offre pas : un lot rejoué est simplement réaffiché. Reprise : comptage Silver avant arrêt [À RELEVER], après redémarrage [À RELEVER], doublons [À RELEVER].")
 placeholder(doc, "mc ls --recursive local/lake/ : couches Bronze, "
                  "Silver et Gold", "7.1")
 placeholder(doc, "DESCRIBE HISTORY de la table Delta Gold "
@@ -433,7 +424,6 @@ placeholder(doc, "kafka-consumer-groups.sh --describe (Partie 5) : "
 # ============================================================
 # PARTIE 6
 # ============================================================
-doc.add_page_break()
 H(doc, "8. Partie 6 — Analyse de graphes avec GraphX et GraphFrames", 1)
 P(doc,
   "Dernière partie : modélisation du réseau stations–trajets et analyse "
@@ -448,7 +438,7 @@ P(doc,
   "distance moyenne et CA, plus une déclinaison par période "
   "(matin/journee/soir). Les boucles (départ = arrivée) et les arêtes "
   "orphelines sont exclues du graphe principal et traitées à part : "
-  "36 701 arêtes propres, ~9 000 par ville.")
+  "[À RELEVER] arêtes propres.")
 placeholder(doc, "Modèle du graphe : nombre de sommets/arêtes par ville, "
                  "boucles et orphelines", "8.1")
 H(doc, "8.2 GraphFrames : motifs, degrés, PageRank, soldes", 2)
@@ -459,10 +449,7 @@ P(doc,
   "degrés entrants/sortants pondérés par le nombre de trajets, PageRank "
   "(α = 0,15, 10 itérations) et soldes nets par période "
   "(arrivées − départs rapportés à la capacité).")
-P(doc,
-  "Résultats : ~1 000 à 1 400 allers-retours et ~400 à 1 200 boucles de 3 "
-  "par ville ; le haut du PageRank est cohérent avec l'attractivité "
-  "(stations bien connectées, gares, quartiers touristiques).")
+P(doc, 'Résultats : [À RELEVER] allers-retours et [À RELEVER] boucles de 3 par ville.')
 placeholder(doc, "Motif GraphFrames : aller-retour ou boucle de trois "
                  "stations", "8.2")
 H(doc, "8.3 GraphX : algorithmes en Scala", 2)
@@ -471,7 +458,7 @@ P(doc,
   "tables en RDD, associe à chaque station un VertexId Long et construit "
   "org.apache.spark.graphx.Graph. Sont calculés : degrees, PageRank "
   "(lib.PageRank.run), connectedComponents et ShortestPaths "
-  "(lib.ShortestPaths) vers la gare principale de chaque ville.")
+  "(lib.ShortestPaths) vers deux stations de référence par ville.")
 P(doc,
   "La connectedComponents fait apparaître exactement 4 composantes de "
   "100 sommets : les réseaux des quatre villes sont isolés les uns des "
@@ -479,16 +466,7 @@ P(doc,
   "(diamètre de 2 sauts depuis chaque gare).")
 placeholder(doc, "Résultat du PageRank GraphX (top stations par ville)", "8.3")
 H(doc, "8.4 Rééquilibrage de la flotte", 2)
-P(doc,
-  "Avec le seuil explicite |solde_net| / capacité ≥ 30 %, 321 stations "
-  "sont en alerte. Chacune est classée REAPPROVISIONNER (solde négatif, "
-  "la station se vide) ou DELESTER (solde positif, elle se remplit), et "
-  "des tournées camions sont proposées par appariement glouton des "
-  "sources vers les cibles — 17 tournées au total. Le scénario injecté "
-  "par le producteur est retrouvé : S-CAS-001 (Maarif) présente 4 395 "
-  "départs contre 249 arrivées (solde_ratio = −165,84) et arrive en "
-  "tête des sources à ravitailler ; la boucle touristique de Marrakech "
-  "S-MAR-002/003/004 est retrouvée comme cycle de 3 dans les motifs.")
+P(doc, 'Seuil : |solde net moyen par jour| / capacité ≥ 30 %. Les camions chargent aux stations qui saturent et livrent à celles qui se vident, dans la limite des capacités. Stations en alerte : [À RELEVER] ; tournées : [À RELEVER] ; station S-CAS-001 : départs [À RELEVER], arrivées [À RELEVER] ; boucle S-MAR-002/003/004 : [À VÉRIFIER].')
 placeholder(doc, "Liste motivée des stations à rééquilibrer et tournées "
                  "camions", "8.4")
 H(doc, "8.5 Comparaison GraphFrames / GraphX", 2)
@@ -512,7 +490,6 @@ placeholder(doc, "Exports Parquet : mc ls --recursive "
 # ============================================================
 # 9. CONCLUSION
 # ============================================================
-doc.add_page_break()
 H(doc, "9. Conclusion, limites et perspectives", 1)
 P(doc,
   "Le projet démontre une chaîne analytique Big Data complète et "
@@ -546,7 +523,6 @@ BULLET(doc, "Étendre l'analyse de graphes : détection de fraude, "
 # ============================================================
 # ANNEXE
 # ============================================================
-doc.add_page_break()
 H(doc, "Annexe A — Structure du dépôt et commandes de lancement", 1)
 P(doc, "Dépôt Git : docker-compose.yml, Dockerfiles (spark, jupyter), "
        "scripts/ (producer.py, partie2_batch_rdd.py, partie3_spark_sql.py, "

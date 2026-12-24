@@ -13,6 +13,7 @@ Ce script implémente l'intégralité de la Partie 3 du cahier des charges :
 7. Comparatif des performances RDD vs DataFrames
 """
 
+import os
 import time
 import json
 import findspark
@@ -103,7 +104,8 @@ def main():
     df_stations.printSchema()
     
     # Filtrage des trajets ENDED
-    df_ended = df_trips_raw.filter(col("status") == "ENDED").cache()
+    df_ended = df_trips_raw.dropDuplicates(["trip_id", "status"]) \
+        .filter(col("status") == "ENDED").cache()
     ended_count = df_ended.count()
     stations_count = df_stations.count()
     print(f"\n[SUCCÈS] Trajets ENDED chargés : {ended_count} | Stations : {stations_count}")
@@ -116,6 +118,7 @@ def main():
     print("=" * 50)
     
     # 2.A DataFrame API
+    df_ended.groupBy("city").count().collect()  # échauffement : comparaison équitable
     t0_df_ca = time.time()
     df_ca = df_ended.groupBy("city") \
                     .agg(_round(_sum("price_mad"), 2).alias("ca_total_mad")) \
@@ -211,7 +214,7 @@ def main():
     t0_native = time.time()
     native_expr = when(col("duration_s") < 600, "court") \
                  .when(col("duration_s") <= 1800, "moyen") \
-                 .otherwise("long")
+                 .when(col("duration_s") > 1800, "long")  # NULL reste NULL, comme l'UDF
                  
     df_with_native = df_ended.withColumn("trip_band", native_expr)
     native_dist = df_with_native.groupBy("trip_band").count().collect()
@@ -222,7 +225,7 @@ def main():
         print(f"  * {r['trip_band']:6} : {r['count']} trajets")
     print(f"Temps d'exécution Native (Catalyst) : {t_native} s")
     gain_pct = round(((t_udf - t_native) / t_udf) * 100, 2) if t_udf > 0 else 0
-    print(f"--> Gain de performance Catalyst vs UDF : {gain_pct} % plus rapide !")
+    print(f"--> Réduction du temps (natif par rapport à l'UDF) : {gain_pct} %")
     
     # =========================================================================
     # 5. ÉCRITURE PARQUET PARTITIONNÉE DANS MINIO LAKE/SILVER/TRIPS_HISTORY/
@@ -269,6 +272,7 @@ def main():
     print(explain_str)
     
     # Sauvegarde du explain dans rapport/captures/explain_plan_partie3.txt
+    os.makedirs("/workspace/rapport/captures", exist_ok=True)
     with open("/workspace/rapport/captures/explain_plan_partie3.txt", "w", encoding="utf-8") as f:
         f.write(explain_str)
     print("\n[INFO] Sortie de explain(True) sauvegardée dans rapport/captures/explain_plan_partie3.txt")

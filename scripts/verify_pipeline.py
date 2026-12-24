@@ -53,7 +53,11 @@ def check_docker_containers():
         except json.JSONDecodeError:
             pass
 
-    log_success(f"Conteneurs en cours d'exécution détectés : {len(running_services)}")
+    missing = [s for s in required_services if s not in running_services]
+    if missing:
+        log_error(f"Services arrêtés ou absents : {', '.join(missing)}")
+        return False
+    log_success("Tous les services requis sont en cours d'exécution.")
     return True
 
 def check_spark_master():
@@ -104,6 +108,9 @@ def check_minio_lake():
             # Vérification des sous-dossiers bronze et silver
             res_bronze = subprocess.run(["docker", "exec", "minio", "ls", "/data/lake/bronze"], capture_output=True, text=True)
             res_silver = subprocess.run(["docker", "exec", "minio", "ls", "/data/lake/silver"], capture_output=True, text=True)
+            if res_bronze.returncode != 0 or res_silver.returncode != 0:
+                log_error("Dossier bronze ou silver absent du bucket 'lake'.")
+                return False
             log_success("Dossiers bronze et silver confirmés dans MinIO.")
             return True
         else:

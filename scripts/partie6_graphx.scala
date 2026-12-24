@@ -5,7 +5,7 @@
 //   s3a://lake/gold/graph_analysis/graphx_in/vertices  (vid Long, attributs station)
 //   s3a://lake/gold/graph_analysis/graphx_in/edges     (src_vid, dst_vid, n_trips)
 // Calcule : degrees, pageRank, connectedComponents, shortestPaths
-// vers la gare principale de chaque ville, degrés pondérés.
+// vers deux stations de référence par ville, degrés pondérés.
 // Résultats -> s3a://lake/gold/graph_analysis/graphx_out/ (partitionné par ville)
 //
 // Lancement (depuis le conteneur jupyter) :
@@ -45,6 +45,7 @@ val edges = edf.rdd.map { r =>
 }
 
 val g = Graph(vertices, edges)
+val t0 = System.currentTimeMillis()
 
 // --- Degrés pondérés (somme des n_trips) ---
 val wOut = edf.groupBy("src_vid").agg(sum("n_trips").as("w_out"))
@@ -83,6 +84,7 @@ metricsFull.write
   .partitionBy("city")
   .parquet(s"$BASE/graphx_out/metrics")
 
+println(s"[GRAPHX] Temps degrés/PageRank/composantes + export : ${(System.currentTimeMillis() - t0) / 1000.0} s")
 println("[GRAPHX] Métriques exportées -> graphx_out/metrics (partition city)")
 
 // --- Résumé : composantes connexes par ville ---
@@ -115,46 +117,37 @@ for (city <- cities) {
   }
   val gcity = Graph(gv, ge)
 
-  // Gare principale = station 'gare' de plus forte capacité (fallback : 1re station)
-  val gareRow = {
-    val g1 = vdf.filter($"city" === city)
-      .filter($"zone_type".contains("gare"))
-      .orderBy($"capacity".desc, $"id")
-      .select("vid", "id", "name").take(1)
-    if (g1.nonEmpty) g1.head
-    else vdf.filter($"city" === city).orderBy("id")
-      .select("vid", "id", "name").take(1).head
-  }
+  // Deux références : les deux plus grandes gares (complétées si une seule gare)
+  val cityDf = vdf.filter($"city" === city)
+  val refs = cityDf
+    .orderBy($"zone_type".contains("gare").desc, $"capacity".desc, $"id")
+    .select("vid", "id", "name").take(2)
+  val gareRow = refs(0)
+  val ref2 = refs(1)
+  val l1 = gareRow.getLong(0)
+  val l2 = ref2.getLong(0)
+  println(s"\n[GRAPHX] $city : références = ${gareRow.getString(2)}, ${ref2.getString(2)}")
 
-  val landmark = gareRow.getLong(0)
-  println(s"\n[GRAPHX] $city : gare de référence = ${gareRow.getString(2)} " +
-          s"(${gareRow.getString(1)}), vid=$landmark")
-
-  // ShortestPaths (lib) : chaque sommet reçoit Map(landmark -> distance)
-  val spGraph = ShortestPaths.run(gcity, Seq(landmark))
-  val distMap = spGraph.vertices
-    .map { case (v, m) => v -> m.getOrElse(landmark, -1) }
-    .collect().toMap
-
-  val spRows = cityVids.toSeq.map { v =>
-    (v, distMap.getOrElse(v, -1))
-  }
+  // Distance (en sauts) DE chaque station VERS les références ; -1 = inaccessible
+  val spRows = ShortestPaths.run(gcity, Seq(l1, l2)).vertices
+    .map { case (v, m) => (v: Long, m.getOrElse(l1, -1), m.getOrElse(l2, -1)) }
+    .collect().toSeq
   val spDf = spark.createDataFrame(spRows)
-    .toDF("vid", "dist_to_landmark")
+    .toDF("vid", "dist_to_landmark", "dist_to_landmark_2")
 
   val out = metricsFull.filter($"city" === city)
     .join(spDf, Seq("vid"), "left")
     .withColumn("landmark_id", lit(gareRow.getString(1)))
     .withColumn("landmark_name", lit(gareRow.getString(2)))
+    .withColumn("landmark_2_name", lit(ref2.getString(2)))
 
   out.write.mode("overwrite").parquet(s"$BASE/graphx_out/shortest_paths/ville=$city")
 
-  println(s"[GRAPHX] $city : ${cityVids.size} stations, " +
-          s"${distMap.size} distances calculées " +
-          s"(max=${if (distMap.isEmpty) -1 else distMap.values.max})")
-  out.select("id", "name", "zone_type", "dist_to_landmark")
+  println(s"[GRAPHX] $city : ${cityVids.size} stations, ${spRows.size} distances calculées")
+  out.select("id", "name", "zone_type", "dist_to_landmark", "dist_to_landmark_2")
     .orderBy("dist_to_landmark")
     .show(15, truncate = false)
 }
 
 println("\n[GRAPHX] TERMINE")
+System.exit(0)

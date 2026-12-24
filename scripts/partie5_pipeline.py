@@ -77,13 +77,12 @@ def enriched_stream(df_raw):
         from_json(col("value").cast("string"), trips_schema()).alias("e")
     ).select("e.*") \
       .withWatermark("event_time", "10 minutes") \
-      .dropDuplicates(["trip_id", "status"])
+      .dropDuplicatesWithinWatermark(["trip_id", "status"])  # état borné (Spark >= 3.5)
 
     # Référentiel stations (stream-statique, ~400 lignes -> broadcast join)
     stations = df.sparkSession.read.json(
         "s3a://lake/bronze/reference/stations.json"
     ).select("station_id", "neighborhood", "zone_type") \
-        .select("station_id", "neighborhood", "zone_type") \
         .dropDuplicates(["station_id"])
 
     df = df.join(stations, col("start_station") == col("station_id"), "left") \
@@ -127,8 +126,8 @@ def sliding_rates(df):
 
 def main():
     parser = argparse.ArgumentParser(description="Partie 5 - Pipeline production Pedali.ma")
-    parser.add_argument("--duration", type=int, default=180,
-                        help="Durée d'exécution du streaming en secondes (défaut: 180)")
+    parser.add_argument("--duration", type=int, default=1500,
+                        help="Durée d'exécution du streaming en secondes (défaut: 1500)")
     parser.add_argument("--bootstrap", type=str, default="kafka:29092",
                         help="Bootstrap servers Kafka (défaut: kafka:29092)")
     parser.add_argument("--topic", type=str, default="trips",
@@ -190,8 +189,6 @@ def main():
         .outputMode("append") \
         .format("console") \
         .option("truncate", "false") \
-        .option("checkpointLocation",
-                "s3a://lake/checkpoints/p5_tumbling_console") \
         .trigger(processingTime="10 seconds") \
         .start()
 
@@ -212,7 +209,6 @@ def main():
         .outputMode("append") \
         .format("console") \
         .option("truncate", "false") \
-        .option("checkpointLocation", "s3a://lake/checkpoints/p5_sliding_console") \
         .trigger(processingTime="10 seconds") \
         .start()
 
@@ -235,7 +231,6 @@ def main():
         .outputMode("append") \
         .format("console") \
         .option("truncate", "false") \
-        .option("checkpointLocation", "s3a://lake/checkpoints/p5_session_console") \
         .trigger(processingTime="10 seconds") \
         .start()
 
@@ -276,14 +271,9 @@ def main():
         print(f"  * {gold.count()} lignes dans la table Gold.")
         gold.orderBy("win").show(20, truncate=False)
 
-        try:
-            from delta.tables import DeltaTable
-            DeltaTable.forPath(spark, "s3a://lake/gold/kpi_city_10min/") \
-                .history().show(truncate=False)
-        except Exception:
-            spark.sql(
-                "DESCRIBE HISTORY delta.`s3a://lake/gold/kpi_city_10min/`"
-            ).show(truncate=False)
+        spark.sql(
+            "DESCRIBE HISTORY delta.`s3a://lake/gold/kpi_city_10min/`"
+        ).show(truncate=False)
     except Exception as exc:
         print(f"  * Table Gold Delta vide ou illisible : {exc}")
 

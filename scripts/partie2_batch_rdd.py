@@ -13,6 +13,7 @@ Ce script implémente l'intégralité de la Partie 2 du cahier des charges :
 7. Mesure précise des temps d'exécution
 """
 
+import os
 import time
 import json
 import findspark
@@ -58,12 +59,15 @@ def main():
     # Transformation 1 : Lecture du fichier texte
     rdd_raw = sc.textFile(s3_path)
     # Transformation 2 : Parsing de chaque ligne JSON
-    rdd_trips = rdd_raw.map(lambda line: json.loads(line))
+    rdd_trips = rdd_raw.map(lambda line: json.loads(line)) \
+        .map(lambda t: ((t["trip_id"], t["status"]), t)) \
+        .reduceByKey(lambda a, b: a) \
+        .values()  # suppression des ~2 % de doublons (trip_id, status)
     
     # Action pour valider le chargement
     total_events = rdd_trips.count()
     t_load = round(time.time() - t0_load, 3)
-    print(f"[SUCCÈS] Total événements chargés : {total_events} (temps: {t_load} s)")
+    print(f"[SUCCÈS] Événements uniques chargés : {total_events} (temps: {t_load} s)")
     
     # =========================================================================
     # ÉTAPE 2.3 : Filtrage des trajets terminés (status == 'ENDED')
@@ -86,7 +90,8 @@ def main():
     # Transformation 4 : map vers (ville, prix)
     # Transformation 5 : reduceByKey pour sommer les montants
     rdd_ca = rdd_ended.map(lambda t: (t["city"], t["price_mad"])) \
-                      .reduceByKey(lambda a, b: round(a + b, 2))
+                      .reduceByKey(lambda a, b: a + b) \
+                      .mapValues(lambda total: round(total, 2))  # arrondi final seulement
                       
     # Action : collect()
     ca_results = rdd_ca.collect()
@@ -176,6 +181,9 @@ def main():
     print("\n--- Lineage : Stations de départ (rdd_stations) ---")
     print(lineage_top5)
     
+    print("\nTransformations (lazy) : textFile, map, filter, reduceByKey, mapValues, values")
+    print("Actions : count, collect, takeOrdered")
+
     # Sauvegarde des résultats et métriques pour le rapport
     benchmark_data = {
         "total_events": total_events,
@@ -201,6 +209,7 @@ def main():
         }
     }
     
+    os.makedirs("/workspace/rapport/captures", exist_ok=True)
     with open("/workspace/rapport/captures/partie2_metrics.json", "w", encoding="utf-8") as f:
         json.dump(benchmark_data, f, indent=2, ensure_ascii=False)
         

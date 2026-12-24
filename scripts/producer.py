@@ -12,7 +12,7 @@ les spécifications du projet :
 - 2% de doublons (même trip_id et même status)
 - Scénarios injectés :
     * Flux pendulaires (résidentiel -> centre d'affaires le matin, inverse le soir)
-    * Station qui se vide en continu (ex: S-CAS-008 Bourgogne)
+    * Station qui se vide en continu (première station de Casablanca : S-CAS-001)
     * Boucle touristique A -> B -> C -> A à Marrakech
     * Véhicule défaillant avec pannes répétées (V-SC-9999)
 
@@ -264,7 +264,10 @@ def run_kafka_mode(topic, bootstrap_servers, rate):
     context = build_producer()
     print(f"[INFO] Début de la publication sur le topic '{topic}' à {rate} msg/s (Ctrl+C pour arrêter)...")
     
-    trip_id_counter = 1
+    # Identifiants uniques d'un lancement à l'autre : sinon, après un redémarrage,
+    # les nouveaux trajets seraient pris pour des doublons.
+    trip_id_counter = int(time.time() * 1000)
+    published = 0
     sleep_interval = 1.0 / rate if rate > 0 else 0.05
     
     try:
@@ -273,13 +276,14 @@ def run_kafka_mode(topic, bootstrap_servers, rate):
             event = generate_trip_event(context, trip_id_counter, now)
             producer.send(topic, value=event)
             trip_id_counter += 1
+            published += 1
             
             # Injection de 2% de doublons
             if random.random() < 0.02:
                 producer.send(topic, value=event)
                 
-            if trip_id_counter % 100 == 0:
-                print(f"[KAFKA] {trip_id_counter} événements publiés...")
+            if published % 100 == 0:
+                print(f"[KAFKA] {published} événements publiés...")
                 
             time.sleep(sleep_interval)
     except KeyboardInterrupt:

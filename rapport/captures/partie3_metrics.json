@@ -1,163 +1,163 @@
 {
-  "ended_count": 35533,
+  "ended_count": 34825,
   "stations_count": 400,
   "ca_by_city": {
-    "Casablanca": 405101.91,
-    "Marrakech": 414312.14,
-    "Rabat": 402426.86,
-    "Tanger": 415172.14
+    "Casablanca": 396297.17,
+    "Marrakech": 405779.76,
+    "Rabat": 393340.55,
+    "Tanger": 407826.42
   },
   "zone_city_stats": [
     {
       "city": "Casablanca",
       "zone_type": "centre d'affaires",
-      "nb_trajets": 3334,
-      "ca": 154214.28
+      "nb_trajets": 3271,
+      "ca": 150683.27
     },
     {
       "city": "Casablanca",
       "zone_type": "gare",
-      "nb_trajets": 929,
-      "ca": 41881.75
+      "nb_trajets": 909,
+      "ca": 41127.62
     },
     {
       "city": "Casablanca",
       "zone_type": "plage",
-      "nb_trajets": 613,
-      "ca": 29635.07
+      "nb_trajets": 601,
+      "ca": 29056.78
     },
     {
       "city": "Casablanca",
       "zone_type": "residentiel",
-      "nb_trajets": 2626,
-      "ca": 120266.17
+      "nb_trajets": 2574,
+      "ca": 117785.66
     },
     {
       "city": "Casablanca",
       "zone_type": "tourisme",
-      "nb_trajets": 640,
-      "ca": 28965.61
+      "nb_trajets": 630,
+      "ca": 28529.47
     },
     {
       "city": "Casablanca",
       "zone_type": "universite",
-      "nb_trajets": 650,
-      "ca": 30139.03
+      "nb_trajets": 630,
+      "ca": 29114.37
     },
     {
       "city": "Marrakech",
       "zone_type": "centre d'affaires",
-      "nb_trajets": 1249,
-      "ca": 56711.07
+      "nb_trajets": 1225,
+      "ca": 55670.57
     },
     {
       "city": "Marrakech",
       "zone_type": "gare",
-      "nb_trajets": 625,
-      "ca": 28647.28
+      "nb_trajets": 611,
+      "ca": 28021.61
     },
     {
       "city": "Marrakech",
       "zone_type": "residentiel",
-      "nb_trajets": 2322,
-      "ca": 106160.91
+      "nb_trajets": 2280,
+      "ca": 104135.33
     },
     {
       "city": "Marrakech",
       "zone_type": "tourisme",
-      "nb_trajets": 4102,
-      "ca": 190015.86
+      "nb_trajets": 4019,
+      "ca": 185886.58
     },
     {
       "city": "Marrakech",
       "zone_type": "universite",
-      "nb_trajets": 682,
-      "ca": 32777.02
+      "nb_trajets": 668,
+      "ca": 32065.67
     },
     {
       "city": "Rabat",
       "zone_type": "centre d'affaires",
-      "nb_trajets": 2240,
-      "ca": 102787.87
+      "nb_trajets": 2192,
+      "ca": 100595.43
     },
     {
       "city": "Rabat",
       "zone_type": "gare",
-      "nb_trajets": 722,
-      "ca": 33156.73
+      "nb_trajets": 708,
+      "ca": 32469.62
     },
     {
       "city": "Rabat",
       "zone_type": "plage",
-      "nb_trajets": 352,
-      "ca": 16927.2
+      "nb_trajets": 344,
+      "ca": 16568.21
     },
     {
       "city": "Rabat",
       "zone_type": "residentiel",
-      "nb_trajets": 3236,
-      "ca": 149168.78
+      "nb_trajets": 3173,
+      "ca": 146128.37
     },
     {
       "city": "Rabat",
       "zone_type": "tourisme",
-      "nb_trajets": 1456,
-      "ca": 66194.28
+      "nb_trajets": 1420,
+      "ca": 64462.8
     },
     {
       "city": "Rabat",
       "zone_type": "universite",
-      "nb_trajets": 779,
-      "ca": 34192.0
+      "nb_trajets": 755,
+      "ca": 33116.12
     },
     {
       "city": "Tanger",
       "zone_type": "centre d'affaires",
-      "nb_trajets": 2205,
-      "ca": 102896.38
+      "nb_trajets": 2166,
+      "ca": 101103.67
     },
     {
       "city": "Tanger",
       "zone_type": "gare",
-      "nb_trajets": 813,
-      "ca": 38610.44
+      "nb_trajets": 797,
+      "ca": 37830.06
     },
     {
       "city": "Tanger",
       "zone_type": "plage",
-      "nb_trajets": 1153,
-      "ca": 52673.58
+      "nb_trajets": 1135,
+      "ca": 51869.63
     },
     {
       "city": "Tanger",
       "zone_type": "residentiel",
-      "nb_trajets": 3319,
-      "ca": 152045.45
+      "nb_trajets": 3264,
+      "ca": 149421.69
     },
     {
       "city": "Tanger",
       "zone_type": "tourisme",
-      "nb_trajets": 1104,
-      "ca": 51056.73
+      "nb_trajets": 1077,
+      "ca": 49953.38
     },
     {
       "city": "Tanger",
       "zone_type": "universite",
-      "nb_trajets": 382,
-      "ca": 17889.56
+      "nb_trajets": 376,
+      "ca": 17647.99
     }
   ],
   "trip_band_distribution": {
-    "moyen": 10588,
-    "long": 21158,
-    "court": 3787
+    "moyen": 10379,
+    "long": 20717,
+    "court": 3729
   },
   "benchmark_times": {
-    "ca_dataframe_api_s": 5.154,
-    "ca_spark_sql_s": 2.163,
-    "join_aggregation_s": 3.508,
-    "udf_execution_s": 4.41,
-    "native_catalyst_s": 2.746,
-    "parquet_write_s": 18.467
+    "ca_dataframe_api_s": 5.631,
+    "ca_spark_sql_s": 3.245,
+    "join_aggregation_s": 7.963,
+    "udf_execution_s": 5.539,
+    "native_catalyst_s": 2.623,
+    "parquet_write_s": 21.396
   }
 }

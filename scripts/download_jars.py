@@ -26,7 +26,7 @@ JARS = [
 ]
 
 def main():
-    target_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "jars")
+    target_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "jars")
     os.makedirs(target_dir, exist_ok=True)
     print(f"Dossier cible des JARs : {target_dir}")
 
@@ -37,7 +37,8 @@ def main():
             print(f"[OK] {item['name']} déjà présent ({size_mb:.1f} Mo).")
         else:
             print(f"[TÉLÉCHARGEMENT] {item['name']} depuis Maven Central...")
-            urllib.request.urlretrieve(item["url"], path)
+            urllib.request.urlretrieve(item["url"], path + ".part")
+            os.replace(path + ".part", path)  # pas de JAR tronqué pris pour valide
             size_mb = os.path.getsize(path) / (1024 * 1024)
             print(f"[SUCCÈS] {item['name']} téléchargé ({size_mb:.1f} Mo).")
 

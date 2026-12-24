@@ -24,7 +24,7 @@ from pyspark.sql import SparkSession
 from pyspark.sql.types import (
     StructType, StructField, StringType, IntegerType, DoubleType, TimestampType
 )
-from pyspark.sql.functions import from_json, col, count
+from pyspark.sql.functions import from_json, col, count, window
 
 
 def build_session():
@@ -128,7 +128,8 @@ def main():
         .select("e.*") \
         .withWatermark("event_time", "10 minutes")
 
-    df_counts = df_events \
+    df_counts = df_raw.select(from_json(col("value").cast("string"), trips_schema()).alias("e")) \
+        .select("e.*") \
         .groupBy("city", "status") \
         .count()
 
@@ -139,7 +140,19 @@ def main():
         .trigger(processingTime="10 seconds") \
         .start()
 
-    print("\n[INFO] Les 3 requêtes streaming sont actives.")
+    # Démonstration du watermark : agrégation fenêtrée sur event_time, mode update.
+    # (En mode complete, Spark conserve tout l'état et le watermark est sans effet.)
+    q_late = df_events \
+        .groupBy(window(col("event_time"), "1 minute"), col("city")) \
+        .count() \
+        .writeStream \
+        .outputMode("update") \
+        .format("console") \
+        .option("truncate", "false") \
+        .trigger(processingTime="10 seconds") \
+        .start()
+
+    print("\n[INFO] Les 4 requêtes streaming sont actives.")
     print(f"[INFO] Durée d'observation : {args.duration} secondes "
           f"(lancez 'producer.py --mode kafka --rate 20' en parallèle).")
     print("=" * 75)
@@ -149,10 +162,15 @@ def main():
     except KeyboardInterrupt:
         print("\n[INFO] Interruption clavier détectée.")
 
+    dropped = sum(op.get("numRowsDroppedByWatermark", 0)
+                  for p in q_late.recentProgress for op in p["stateOperators"])
+    print(f"[WATERMARK] Lignes écartées car trop en retard : {dropped}")
+
     print("\n[INFO] Arrêt propre des requêtes streaming...")
     for name, q in [("console brut", q_console),
                     ("bronze s3a", q_bronze),
-                    ("counts complete", q_counts)]:
+                    ("counts complete", q_counts),
+                    ("watermark update", q_late)]:
         try:
             q.stop()
             print(f"  * Requête '{name}' arrêtée (dernière progression ci-dessous).")

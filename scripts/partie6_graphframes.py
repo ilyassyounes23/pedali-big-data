@@ -19,6 +19,8 @@ Usage (dans le conteneur jupyter) :
     python3 scripts/partie6_graphframes.py
 """
 
+import time
+
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.functions import col, lit, when, hour, avg, count, sum as spark_sum, abs as spark_abs
@@ -166,13 +168,9 @@ def motif_boucles3(g, city):
     motif = g.find("(a)-[]->(b); (b)-[]->(c); (c)-[]->(a)") \
         .select(col("a.id").alias("a"), col("b.id").alias("b"),
                 col("c.id").alias("c")) \
-        .filter("a != b AND b != c AND a != c")
-    # Chaque cycle est trouvé 3 fois (un par point de départ) -> canonisation
-    canon = motif.withColumn(
-        "key", F.expr("array_sort(array(a, b, c))")
-    ).dropDuplicates(["key"]) \
-     .select("a", "b", "c")
-    return canon.withColumn("city", lit(city))
+        .filter("a < b AND a < c AND b != c")
+    # a = plus petit id : chaque cycle apparaît une fois, les deux sens restent distincts
+    return motif.withColumn("city", lit(city))
 
 
 def analyze_city(spark, city, stations, edges, edges_period):
@@ -232,7 +230,7 @@ def analyze_city(spark, city, stations, edges, edges_period):
     return c3
 
 
-def build_soldes(spark, stations, edges_period):
+def build_soldes(spark, stations, edges_period, n_days=1):
     """Solde net par station et par période : arrivées - départs."""
     frames = []
     base = stations.select("id", "name", "city", "zone_type", "capacity")
@@ -246,7 +244,7 @@ def build_soldes(spark, stations, edges_period):
             .fillna(0, ["departures", "arrivees"]) \
             .withColumn("period", lit(p)) \
             .withColumn("solde_net", col("arrivees") - col("departures")) \
-            .withColumn("solde_ratio", col("solde_net") / col("capacity"))
+            .withColumn("solde_ratio", col("solde_net") / lit(n_days) / col("capacity"))  # moyenne par jour
         frames.append(df.select("id", "name", "city", "zone_type", "capacity",
                                 "period", "departures", "arrivees",
                                 "solde_net", "solde_ratio"))
@@ -256,7 +254,7 @@ def build_soldes(spark, stations, edges_period):
     return soldes
 
 
-def rebalancing(spark, soldes):
+def rebalancing(spark, soldes, n_days=1):
     """Recommandations de rééquilibrage : seuils explicites + tournées camions."""
     seuil = SEUIL_SOLDE_CAPACITY
     alerte = soldes.filter(spark_abs(col("solde_ratio")) >= seuil)
@@ -294,27 +292,34 @@ def rebalancing(spark, soldes):
             for i, s in enumerate(srows):
                 if i < len(drows):
                     d = drows[i]
-                    qte = min(abs(s["solde_net"]), d["dst_solde"])
+                    # Un camion ne déplace pas plus que la capacité des stations
+                    qte = min(abs(s["solde_net"]) // n_days, d["dst_solde"] // n_days,
+                              s["capacity"], d["dst_capacity"])
+                    if qte < 1:
+                        continue
+                    # On charge à la station qui sature, on livre à celle qui se vide
                     routes.append({
                         "city": city, "period": p,
                         "camion": f"CAM-{city[:3].upper()}-{p[:3].upper()}-{i+1}",
-                        "source_id": s["src_id"], "source_name": s["name"],
-                        "cible_id": d["dst_id"], "cible_name": d["dst_name"],
+                        "chargement_id": d["dst_id"], "chargement_name": d["dst_name"],
+                        "livraison_id": s["src_id"], "livraison_name": s["name"],
                         "quantite_velos": int(qte),
-                        "motif": f"solde source {s['solde_ratio']:.2f} -> "
-                                 f"cible {d['dst_solde_ratio']:.2f}",
+                        "motif": f"surplus {d['dst_solde_ratio']:.2f} -> "
+                                 f"deficit {s['solde_ratio']:.2f}",
                     })
-    rt = spark.createDataFrame(routes, StructType([
-        StructField("city", StringType()), StructField("period", StringType()),
-        StructField("camion", StringType()), StructField("source_id", StringType()),
-        StructField("source_name", StringType()), StructField("cible_id", StringType()),
-        StructField("cible_name", StringType()),
-        StructField("quantite_velos", IntegerType()), StructField("motif", StringType()),
-    ])) if routes else spark.createDataFrame(
-        [], "city string, period string, camion string, source_id string")
+    cols = ["city", "period", "camion", "chargement_id", "chargement_name",
+            "livraison_id", "livraison_name", "quantite_velos", "motif"]
+    schema = StructType([
+        StructField(c, IntegerType() if c == "quantite_velos" else StringType())
+        for c in cols])
+    rt = spark.createDataFrame(routes, schema)
 
-    actions.write.mode("overwrite").parquet(f"{OUT}/rebalancing/actions")
-    rt.write.mode("overwrite").parquet(f"{OUT}/rebalancing/tournees_camions")
+    w_actions = actions.write.mode("overwrite")
+    (w_actions.partitionBy("city") if actions.take(1) else w_actions) \
+        .parquet(f"{OUT}/rebalancing/actions")
+    w_rt = rt.write.mode("overwrite")
+    (w_rt.partitionBy("city") if routes else w_rt) \
+        .parquet(f"{OUT}/rebalancing/tournees_camions")
     print(f"[INFO] Stations en alerte (|solde|/capacité >= {seuil}) : {alerte.count()}")
     print(f"[INFO] Tournées camions proposées        : {len(routes)}")
     rt.show(30, truncate=False)
@@ -395,14 +400,17 @@ def main():
 
     cities = sorted([r["city"] for r in stations.select("city").distinct().collect()])
     motif3_by_city = {}
+    t0 = time.time()
     for city in cities:
         motif3_by_city[city] = analyze_city(spark, city, stations, edges, edges_period)
+    print(f"[TEMPS] Analyses GraphFrames : {time.time() - t0:.1f} s")
 
-    soldes = build_soldes(spark, stations, edges_period)
-    soldes.write.mode("overwrite").parquet(f"{OUT}/soldes_periode")
+    n_days = max(1, spark.read.parquet(SILVER).select("date").distinct().count())
+    soldes = build_soldes(spark, stations, edges_period, n_days)
+    soldes.write.mode("overwrite").partitionBy("city").parquet(f"{OUT}/soldes_periode")
     print(f"[INFO] Soldes par période exportés : {soldes.count()} lignes")
 
-    rebalancing(spark, soldes)
+    rebalancing(spark, soldes, n_days)
     verify_scenarios(spark, soldes, motif3_by_city, edges_period, stations)
     pendular_table(spark, stations, edges_period)
 
